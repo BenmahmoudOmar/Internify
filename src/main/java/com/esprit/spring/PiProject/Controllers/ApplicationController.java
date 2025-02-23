@@ -39,7 +39,11 @@ public class ApplicationController {
             @RequestParam int userId,
             @RequestParam String cv,
             @RequestParam String motivationLetter) {
+
+        // Call the service to apply for the offer
         Application application = applicationService.applyForOffer(offerId, userId, cv, motivationLetter);
+
+        // Return the response with the application
         return ResponseEntity.ok(application);
     }
 }

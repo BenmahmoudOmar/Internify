@@ -10,6 +10,5 @@ public interface IApplicationService {
     public Application EditApplication(Application application);
     public void DeleteApplication(Long id);
     public List<Application> GetAllApplications();
-
     Application applyForOffer(Long offerId, int userId, String cv, String motivationLetter);
 }

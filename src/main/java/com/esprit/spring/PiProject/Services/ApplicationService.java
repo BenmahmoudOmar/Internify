@@ -44,11 +44,14 @@ public class ApplicationService implements  IApplicationService {
 
     @Override
     public Application applyForOffer(Long offerId, int userId, String cv, String motivationLetter) {
+        // Find the Offer and User by their IDs
         Offer offer = offerRepository.findById(offerId)
                 .orElseThrow(() -> new RuntimeException("Offer not found"));
+
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new RuntimeException("User not found"));
 
+        // Create a new Application object
         Application application = new Application();
         application.setOffer(offer);
         application.setUser(user);
@@ -57,7 +60,7 @@ public class ApplicationService implements  IApplicationService {
         application.setPostDate(new Date());
         application.setStatus("Pending");
 
-        return applicationRepository.save(application);
-    }
+        // Save the Application to the database
+        return applicationRepository.save(application);}
 
 }

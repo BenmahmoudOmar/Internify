@@ -1,12 +1,16 @@
 package com.esprit.spring.PiProject.Services;
 
 import com.esprit.spring.PiProject.Repository.OfferRepository;
+import com.esprit.spring.PiProject.entities.Application;
+import com.esprit.spring.PiProject.entities.Comment;
 import com.esprit.spring.PiProject.entities.Offer;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
+import org.springframework.web.bind.annotation.RequestParam;
 
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
@@ -14,7 +18,7 @@ import java.util.List;
 @AllArgsConstructor
 @Slf4j
 
-public class OfferService implements IOfferService{
+public class OfferService implements IOfferService {
     OfferRepository offerRepository;
 
 
@@ -24,9 +28,20 @@ public class OfferService implements IOfferService{
     }
 
     @Override
-    public Offer EditOffer(Offer offer) {
-        return offerRepository.save(offer);
+    public Offer EditOffer(Long id, Offer offer) {
+        Offer existingOffer = offerRepository.findById(id).orElse(null);
+        if (existingOffer != null) {
+            existingOffer.setTitle(offer.getTitle());
+            existingOffer.setDescription(offer.getDescription());
+            existingOffer.setImage(offer.getImage());
+            existingOffer.setDatePub(offer.getDatePub());
+            existingOffer.setDateExp(offer.getDateExp());
+            existingOffer.setCategory(offer.getCategory());
+            return offerRepository.save(existingOffer);
+        }
+        return null;
     }
+
 
     @Override
     public void DeleteOffer(Long id) {
@@ -45,10 +60,9 @@ public class OfferService implements IOfferService{
     }
 
     @Override
-    public int NumberOfOffers(){
+    public int NumberOfOffers() {
         return offerRepository.findAll().size();
     }
-
 
     @Scheduled(cron = "0 0 0 * * ?") //every day at midnight
     public void AutoDeleteOffer() {
@@ -64,9 +78,26 @@ public class OfferService implements IOfferService{
     }
 
     @Override
-    public List<Offer> searchOffers(String title, String category, Date startDate, Date endDate) {
-        return offerRepository.searchOffers(title, category, startDate, endDate);
+    public Offer getOfferById(Long id) {
+        return offerRepository.findById(id).orElse(null);
     }
 
+    @Override
+    public List<Comment> getCommentsByOfferId(Long offerId) {
+        Offer offer = offerRepository.findById(offerId).orElse(null);
+        if (offer != null) {
+            // Convert Set<Comment> to List<Comment>
+            return new ArrayList<>(offer.getComments());
+        }
+        return null; // Return null if offer is not found
+    }
 
+    @Override
+    public List<Application> getAppByOfferId(Long offerId) {
+        Offer offer = offerRepository.findById(offerId).orElse(null);
+        if (offer != null) {
+            return new ArrayList<>(offer.getApplications());
+        }
+        return null;
+    }
 }
