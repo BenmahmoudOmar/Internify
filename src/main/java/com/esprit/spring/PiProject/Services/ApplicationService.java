@@ -28,7 +28,20 @@ public class ApplicationService implements  IApplicationService {
     }
 
     @Override
-    public Application EditApplication(Application application) {
+    public Application EditApplication(Long applicationId, String cv, String motivationLetter, String status) {
+        // Find the Application by ID
+        Application application = applicationRepository.findById(applicationId)
+                .orElseThrow(() -> new RuntimeException("Application not found"));
+
+        // Update the application attributes
+        application.setCv(cv);
+        application.setMotivationLetter(motivationLetter);
+        application.setStatus(status);
+
+        // Optionally, you could update other fields like 'PostDate' if needed
+        application.setPostDate(new Date()); // Uncomment if you want to update the post date
+
+        // Save the updated Application object back to the database
         return applicationRepository.save(application);
     }
 
@@ -44,23 +57,50 @@ public class ApplicationService implements  IApplicationService {
 
     @Override
     public Application applyForOffer(Long offerId, int userId, String cv, String motivationLetter) {
-        // Find the Offer and User by their IDs
+        // Retrieve the offer
         Offer offer = offerRepository.findById(offerId)
                 .orElseThrow(() -> new RuntimeException("Offer not found"));
 
+        // Retrieve the user
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new RuntimeException("User not found"));
 
-        // Create a new Application object
+        // Create new application
         Application application = new Application();
-        application.setOffer(offer);
-        application.setUser(user);
-        application.setCv(cv);
-        application.setMotivationLetter(motivationLetter);
         application.setPostDate(new Date());
         application.setStatus("Pending");
+        application.setCv(cv);
+        application.setMotivationLetter(motivationLetter);
+        application.setOffer(offer);
+        application.setUser(user);
 
-        // Save the Application to the database
-        return applicationRepository.save(application);}
+        // Save the application
+        return applicationRepository.save(application);
+    }
+    @Override
+    public List<Application> getApplicationsByOffer(Long offerId) {
+        return applicationRepository.findByOfferId(offerId);
+    }
+
+    @Override
+    public Application updateApplication(Long id, Application application) {
+        Application existingApp = applicationRepository.findById(id).orElseThrow(() -> new RuntimeException("Application not found"));
+        existingApp.setCv(application.getCv());
+        existingApp.setMotivationLetter(application.getMotivationLetter());
+        existingApp.setStatus(application.getStatus());
+        return applicationRepository.save(existingApp);
+    }
+
+    @Override
+    public void deleteApplication(Long id) {
+        Application application = applicationRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Application not found"));
+
+        // Détacher l'utilisateur et l'offre avant la suppression
+        application.setUser(null);
+        application.setOffer(null);
+
+        applicationRepository.delete(application);
+    }
 
 }

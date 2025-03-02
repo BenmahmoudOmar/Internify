@@ -13,7 +13,7 @@ public class User {
     @JsonIgnore
     @OneToMany(cascade = CascadeType.ALL, mappedBy="user")
     private Set<Offer> Offers;
+    @OneToMany(mappedBy = "user", cascade = {CascadeType.PERSIST, CascadeType.MERGE}, orphanRemoval = true)
     @JsonIgnore
-    @OneToMany(cascade = CascadeType.ALL, mappedBy = "user")
     private Set<Application> applications;
 }

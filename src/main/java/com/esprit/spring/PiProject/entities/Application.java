@@ -27,7 +27,8 @@ public class Application {
     @JsonIgnore
     @ManyToOne
     Offer offer;
+    @ManyToOne
     @JsonIgnore
-    @ManyToOne(cascade = CascadeType.ALL)
+    @JoinColumn(name = "user_id")
     User user;
 }

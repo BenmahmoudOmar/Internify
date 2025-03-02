@@ -46,9 +46,17 @@ public class CommentService implements ICommentService{
     }
 
     @Override
-    public Comment EditComment(Comment comment) {
-        return commentRepository.save(comment);
+    public Comment EditComment(Long commentId, String newContent) {
+        return commentRepository.findById(commentId).map(existingComment -> {
+            if (containsBadWords(newContent)) {
+                throw new IllegalArgumentException("Your comment contains inappropriate language.");
+            }
+            existingComment.setContent(newContent);
+            existingComment.setCreationDate(new Date());
+            return commentRepository.save(existingComment);
+        }).orElseThrow(() -> new RuntimeException("Comment not found with id: " + commentId));
     }
+
 
 
     @Override
@@ -67,21 +75,18 @@ public class CommentService implements ICommentService{
     }
 
     @Override
-    public Comment addCommentToOffer(Long offerId, int userId, String content) {
+    public Comment addCommentToOffer(Long offerId, String content) {
         if (containsBadWords(content)) {
             throw new IllegalArgumentException("Your comment contains inappropriate language.");
         } else {
             Offer offer = offerRepository.findById(offerId)
                     .orElseThrow(() -> new RuntimeException("Offer not found"));
 
-            User user = userRepository.findById(userId)
-                    .orElseThrow(() -> new RuntimeException("User not found"));
 
             Comment comment = new Comment();
             comment.setContent(content);
             comment.setCreationDate(new Date());
             comment.setOffer(offer);
-            comment.setUser(user);
 
             return commentRepository.save(comment);
         }

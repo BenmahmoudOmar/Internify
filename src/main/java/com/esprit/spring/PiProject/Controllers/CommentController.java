@@ -11,6 +11,7 @@ import java.util.List;
 @RestController
 @AllArgsConstructor
 @RequestMapping("/Comment")
+@CrossOrigin(origins = "http://localhost:4200")
 public class CommentController {
     ICommentService commentService;
 
@@ -30,12 +31,13 @@ public class CommentController {
         commentService.DeleteComment(id);
     }
 
-    @PutMapping("/Update-Comment")
-    public Comment updateComment(@RequestBody Comment comment) {
-        return commentService.EditComment(comment);
+    @PutMapping("/update/{commentId}")
+    public Comment updateComment(@PathVariable Long commentId, @RequestBody String newContent) {
+        return commentService.EditComment(commentId, newContent);
     }
-    @PutMapping("/Add-Comment-Offer/{offerId}/{userId}")
-     public Comment addCommentOffer(@PathVariable Long offerId, @PathVariable int userId, @RequestParam String content) {
-        return commentService.addCommentToOffer(offerId,userId,content);
+
+    @PutMapping("/Add-Comment-Offer/{offerId}")
+     public Comment addCommentOffer(@PathVariable Long offerId, @RequestParam String content) {
+        return commentService.addCommentToOffer(offerId,content);
     }
 }

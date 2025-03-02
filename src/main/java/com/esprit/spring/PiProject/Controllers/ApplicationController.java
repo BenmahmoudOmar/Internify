@@ -11,6 +11,7 @@ import java.util.List;
 @RestController
 @AllArgsConstructor
 @RequestMapping("/Application")
+@CrossOrigin(origins = "http://localhost:4200")
 public class ApplicationController {
     IApplicationService applicationService;
 
@@ -25,14 +26,25 @@ public class ApplicationController {
     public Application addApplication(@RequestBody Application application) {
         return applicationService.AddApplication(application);
     }
+    @GetMapping("/offer/{offerId}/applications")
+    public List<Application> getApplicationsByOffer(@PathVariable Long offerId) {
+        return applicationService.getApplicationsByOffer(offerId);
+    }
+
+    @PutMapping("/Update-Application/{id}")
+    public ResponseEntity<Application> updateApplication(
+            @PathVariable Long id,
+            @RequestBody Application application) {
+        Application updatedApplication = applicationService.updateApplication(id, application);
+        return ResponseEntity.ok(updatedApplication);
+    }
+
     @DeleteMapping("/Delete-Application/{id}")
-    public void deleteApplication(@PathVariable Long id) {
-        applicationService.DeleteApplication(id);
+    public ResponseEntity<Void> deleteApplication(@PathVariable Long id) {
+        applicationService.deleteApplication(id);
+        return ResponseEntity.noContent().build();
     }
-    @PutMapping("/Update-Application")
-    public Application updateApplication(@RequestBody Application application) {
-        return applicationService.EditApplication(application);
-    }
+
     @PostMapping("/apply")
     public ResponseEntity<Application> applyForOffer(
             @RequestParam Long offerId,
@@ -40,10 +52,7 @@ public class ApplicationController {
             @RequestParam String cv,
             @RequestParam String motivationLetter) {
 
-        // Call the service to apply for the offer
         Application application = applicationService.applyForOffer(offerId, userId, cv, motivationLetter);
-
-        // Return the response with the application
         return ResponseEntity.ok(application);
     }
 }
