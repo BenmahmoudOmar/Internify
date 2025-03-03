@@ -19,4 +19,11 @@ public interface IOfferService {
     List<Comment> getCommentsByOfferId(Long offerId);
     List<Application> getAppByOfferId(Long offerId);
 
+    byte[] generatePdfForOffer(Offer offer);
+
+    void saveOffer(Offer offer);
+
+    void acceptApplication(Long applicationId);
+
+    void denyApplication(Long applicationId);
 }

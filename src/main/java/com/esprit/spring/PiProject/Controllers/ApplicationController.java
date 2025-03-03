@@ -55,4 +55,9 @@ public class ApplicationController {
         Application application = applicationService.applyForOffer(offerId, userId, cv, motivationLetter);
         return ResponseEntity.ok(application);
     }
+    @GetMapping("/GetApplication/{id}")
+    public ResponseEntity<Application> getApplicationById(@PathVariable Long id) {
+        Application application = applicationService.getApplicationById(id);
+        return ResponseEntity.ok(application);
+    }
 }

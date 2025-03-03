@@ -14,4 +14,6 @@ public interface IApplicationService {
     List<Application> getApplicationsByOffer(Long offerId);
     Application updateApplication(Long id, Application application);
     void deleteApplication(Long id);
+
+    Application getApplicationById(Long id);
 }

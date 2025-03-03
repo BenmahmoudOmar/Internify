@@ -102,5 +102,13 @@ public class ApplicationService implements  IApplicationService {
 
         applicationRepository.delete(application);
     }
+    @Override
+    public Application getApplicationById(Long id) {
+        return applicationRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Application not found"));
+    }
+
+
+
 
 }

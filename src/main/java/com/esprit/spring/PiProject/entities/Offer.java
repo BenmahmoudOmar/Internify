@@ -37,4 +37,21 @@ public class Offer {
   @ManyToOne
   User user;
 
+  public void acceptApplication(Application application) {
+    if (applications.contains(application)) {
+      application.setStatus("ACCEPTED");  // Set status as string
+    }
+  }
+
+  // Method to deny (delete) an application
+  public void denyApplication(Application application) {
+    if (applications.contains(application)) {
+      // Remove the application from the offer's set
+      applications.remove(application);
+      // Set status to DENIED as a String
+      application.setStatus("DENIED");
+      application.getOffer().getApplications().remove(application);  // Ensure the application is removed from the offer
+    }
+  }
+
 }
