@@ -25,9 +25,7 @@ public class ReportServiceImpl implements IReportService {
         JobSeeker jobSeeker = new JobSeeker();
         jobSeeker.setId(1L); // Set ID manually
 
-        // ✅ Manually create Offer with ID 1
-        Offer offer = new Offer();
-        offer.setId(1L); // Set ID manually
+
 
         // Convert file to Base64
         String base64File = Base64.getEncoder().encodeToString(file.getBytes());
@@ -38,7 +36,7 @@ public class ReportServiceImpl implements IReportService {
         report.setSubmissionDate(new Date());
         report.setValidatedByCompany(false);
         report.setJobSeeker(jobSeeker);
-        report.setOffer(offer);
+
 
         return reportRepository.save(report);
     }

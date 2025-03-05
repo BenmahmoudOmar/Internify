@@ -4,6 +4,9 @@ import com.example.gestiondocuments.Entities.*;
 import com.twilio.Twilio;
 import com.twilio.rest.api.v2010.account.Message;
 import jakarta.annotation.PostConstruct;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
+import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
 
 import org.apache.pdfbox.pdmodel.PDDocument;
@@ -15,6 +18,7 @@ import org.apache.pdfbox.pdmodel.graphics.state.PDExtendedGraphicsState;
 import org.apache.pdfbox.util.Matrix;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.stereotype.Service;
@@ -35,6 +39,9 @@ public class ContractServiceImpl implements IContractService {
     private final String accountSid = "ACd98915c3c6d8b34083e57f2da6fd5bc8";
     private final String authToken = "6eacb8cbe0fe9b4ab056c9f4db576c3f";
     private final String twilioPhoneNumber = "+12252636305";
+
+    @PersistenceContext
+    private EntityManager entityManager;
 
     @PostConstruct
     public void initTwilio() {
@@ -215,9 +222,12 @@ public class ContractServiceImpl implements IContractService {
 
 
 
+    @Transactional
+    @Modifying
     @Override
     public void deleteContract(Long id) {
         contractRepository.deleteById(id);
+        entityManager.flush();
     }
 
     @Override

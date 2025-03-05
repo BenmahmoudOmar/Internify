@@ -1,5 +1,6 @@
 package com.example.gestiondocuments.Entities;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
@@ -28,11 +29,13 @@ public class Report {
     private boolean validatedByCompany = false; // Default: false
 
     // Relationships
+    @JsonIgnore
     @ManyToOne
     @JoinColumn(name = "jobseeker_id", nullable = false)
     private JobSeeker jobSeeker;
 
+    @JsonIgnore
     @OneToOne
-    @JoinColumn(name = "offer_id", unique = true, nullable = false) // One report per offer
+    @JoinColumn(name = "offer_id", unique = true) // One report per offer
     private Offer offer;
 }

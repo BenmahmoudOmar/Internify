@@ -1,5 +1,6 @@
 package com.example.gestiondocuments.Entities;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -25,9 +26,11 @@ public class JobSeeker  {
     private String education;
     /*@OneToOne
     private User user;*/
+    @JsonIgnore
     @OneToMany(cascade = CascadeType.ALL, mappedBy = "jobSeeker")
     private Set<Contract> contracts;
 
+    @JsonIgnore
     @OneToMany(mappedBy = "jobSeeker", cascade = CascadeType.ALL)
     private Set<Report> reports;
 
