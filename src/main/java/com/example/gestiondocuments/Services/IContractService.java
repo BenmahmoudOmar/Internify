@@ -7,6 +7,7 @@ import com.example.gestiondocuments.Entities.Offer;
 import org.springframework.web.multipart.MultipartFile;
 import java.io.IOException;
 import java.util.List;
+import java.util.Map;
 
 public interface IContractService {
 
@@ -23,5 +24,6 @@ public interface IContractService {
     List<JobSeeker> getAllJobSeekers();
     List<Contract> getContractsByEntreprise(Long entrepriseId);
     void sendEmailNotification(String recipientEmail, String contractId);
+    Map<String, Long> getContractsByStatus();
     byte[] applyWatermarkAndConvertToBase64(MultipartFile file, String watermarkText) throws IOException;
 }

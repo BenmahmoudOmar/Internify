@@ -40,4 +40,8 @@ public class Offer {
     @OneToOne(cascade = CascadeType.ALL, mappedBy = "offer")
     private Contract contract;
 
+    @OneToOne(mappedBy = "offer", cascade = CascadeType.ALL)
+    private Report report;
+
+
 }

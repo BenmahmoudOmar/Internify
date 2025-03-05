@@ -61,6 +61,11 @@ public class Contract {
     protected void onCreate() {
         createdAt = new Date();
         updatedAt = new Date();
+
+        if (entreprise == null) {
+            entreprise = new Entreprise();
+            entreprise.setId(1L);  // Always set Entreprise ID to 1
+        }
     }
 
     @PreUpdate

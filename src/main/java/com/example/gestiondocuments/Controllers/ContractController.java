@@ -19,6 +19,8 @@ import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.Base64;
 import java.util.List;
+import java.util.Map;
+
 @CrossOrigin(origins="http://localhost:4200")
 @RestController
 @RequestMapping("/contracts")
@@ -70,6 +72,11 @@ public class ContractController {
         return ResponseEntity.ok()
                 .header("Content-Disposition", "attachment; filename=contract.pdf")
                 .body(fileBytes);
+    }
+
+    @GetMapping("/statistics/status")
+    public ResponseEntity<Map<String, Long>> getContractsByStatus() {
+        return ResponseEntity.ok(contractService.getContractsByStatus());
     }
 
 

@@ -25,6 +25,8 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.util.Base64;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 @Service
 @AllArgsConstructor
@@ -57,6 +59,10 @@ public class ContractServiceImpl implements IContractService {
 
     @Override
     public Contract createContract(Contract contract, MultipartFile file) throws IOException {
+        // ✅ Create an Entreprise instance with ID 1 (No need for repository)
+        Entreprise entreprise = new Entreprise();
+        entreprise.setId(1L); // Set ID manually
+        contract.setEntreprise(entreprise);
         if (file != null && !file.isEmpty()) {
             // Apply watermark before saving the file
             byte[] watermarkedBytes = applyWatermarkAndConvertToBase64(file, "CONFIDENTIAL");
@@ -84,21 +90,38 @@ public class ContractServiceImpl implements IContractService {
              ByteArrayOutputStream outputStream = new ByteArrayOutputStream()) {
 
             for (PDPage page : document.getPages()) {
+                PDRectangle mediaBox = page.getMediaBox();
+                float pageWidth = mediaBox.getWidth();
+                float pageHeight = mediaBox.getHeight();
+
                 try (PDPageContentStream contentStream = new PDPageContentStream(document, page, PDPageContentStream.AppendMode.APPEND, true, true)) {
-                    contentStream.setFont(PDType1Font.HELVETICA_BOLD, 50);
+                    contentStream.setFont(PDType1Font.HELVETICA_BOLD, 14); // Smaller font size
                     contentStream.setNonStrokingColor(200, 0, 0); // Red color
 
                     // Set transparency
                     PDExtendedGraphicsState graphicsState = new PDExtendedGraphicsState();
-                    graphicsState.setNonStrokingAlphaConstant(0.3f);
+                    graphicsState.setNonStrokingAlphaConstant(0.3f); // 30% transparency
                     page.getResources().add(graphicsState);
                     contentStream.setGraphicsStateParameters(graphicsState);
 
-                    // Tilted watermark
-                    contentStream.beginText();
-                    contentStream.setTextMatrix(0.7f, -0.7f, 0.7f, 0.7f, 150, 500);
-                    contentStream.showText(watermarkText);
-                    contentStream.endText();
+                    // Adjusted: Watermarks spread proportionally across the page
+                    int cols = 4;  // Number of watermarks per row
+                    int rows = (int) Math.ceil(pageHeight / 150); // Dynamically calculate number of rows
+
+                    float xSpacing = pageWidth / (cols + 1);  // Distribute evenly across width
+                    float ySpacing = pageHeight / (rows + 1); // Distribute evenly across height
+
+                    for (int i = 1; i <= cols; i++) {
+                        for (int j = 1; j <= rows; j++) {
+                            float x = i * xSpacing;
+                            float y = j * ySpacing;
+
+                            contentStream.beginText();
+                            contentStream.setTextMatrix(0.7f, -0.7f, 0.7f, 0.7f, x, y); // Rotation + positioning
+                            contentStream.showText(watermarkText);
+                            contentStream.endText();
+                        }
+                    }
                 }
             }
 
@@ -106,6 +129,10 @@ public class ContractServiceImpl implements IContractService {
             return outputStream.toByteArray();
         }
     }
+
+
+
+
 
 
     @Override
@@ -165,6 +192,13 @@ public class ContractServiceImpl implements IContractService {
         } catch (Exception e) {
             System.err.println("Error sending SMS: " + e.getMessage());
         }
+    }
+
+
+    @Override
+    public Map<String, Long> getContractsByStatus() {
+        return contractRepository.findAll().stream()
+                .collect(Collectors.groupingBy(contract -> contract.getStatus().name(), Collectors.counting()));
     }
 
 

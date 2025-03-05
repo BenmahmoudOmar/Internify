@@ -28,6 +28,10 @@ public class JobSeeker  {
     @OneToMany(cascade = CascadeType.ALL, mappedBy = "jobSeeker")
     private Set<Contract> contracts;
 
+    @OneToMany(mappedBy = "jobSeeker", cascade = CascadeType.ALL)
+    private Set<Report> reports;
+
+
 
 
 
