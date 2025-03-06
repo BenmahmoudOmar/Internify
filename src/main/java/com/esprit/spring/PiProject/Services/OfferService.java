@@ -223,7 +223,7 @@ public class OfferService implements IOfferService {
     public void saveOffer(Offer offer) {
         offerRepository.save(offer);
     }
-
+    //accept offer or deny
     @Override
     public void acceptApplication(Long applicationId) {
         Optional<Application> optionalApplication = applicationRepository.findById(applicationId);
