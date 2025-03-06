@@ -114,7 +114,7 @@ public class OfferService implements IOfferService {
         }
         return null;
     }
-
+    //add pdf for offer details
     public byte[] generatePdfForOffer(Offer offer) {
         try (PDDocument document = new PDDocument()) {
             PDPage page = new PDPage(PDRectangle.A4);
