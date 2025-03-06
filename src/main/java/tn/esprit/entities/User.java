@@ -20,6 +20,7 @@ public class User {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    private String email;
 
     @OneToMany(cascade = CascadeType.ALL, mappedBy="user")
     private Set<Demand> demands;

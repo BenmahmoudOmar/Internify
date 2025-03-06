@@ -3,9 +3,11 @@ package tn.esprit.services;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 import tn.esprit.entities.Demand;
+import tn.esprit.entities.User;
 import tn.esprit.repositories.DemandRepository;
 import tn.esprit.repositories.ResponseRepository;
 import tn.esprit.entities.Response;
+import tn.esprit.repositories.UserRepository;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -18,6 +20,9 @@ import java.util.Optional;
 public class ResponseServiceImpl implements IResponseService {
     private final DemandRepository demandRepository;
     ResponseRepository responseRepository;
+    private EmailService emailService;
+    private UserRepository userRepository;
+    NotificationService notificationService;
 
     @Override
     public List<Response> getAllResponses() {
@@ -37,10 +42,22 @@ public class ResponseServiceImpl implements IResponseService {
             response.setStatus(status);
             response.setDemand(demand.get());
             response.setDate(java.sql.Date.valueOf(LocalDate.now()));
-            return responseRepository.save(response);
+
+            // Save response before sending email
+            Response savedResponse = responseRepository.save(response);
+
+            // Use static user with ID = 1 for testing
+            Optional<User> staticUser = userRepository.findById(1L);
+             emailService.sendEmail(staticUser.get().getEmail(),
+                    "Update on Your Internship Demand",
+                    "Your demand has received a response: " + comment + "\nStatus: " + status);
+            notificationService.createNotification(1L,
+                    "Your demand has received a response: " + response);
+            return savedResponse;
         }
         return null;
     }
+
 
     @Override
     public Response getResponse(Long demandId) {

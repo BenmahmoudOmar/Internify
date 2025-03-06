@@ -24,4 +24,5 @@ public interface IDemandService {
     Demand updateDemand(Long id,Demand demand);
 
     long countTotalDemands();
+     List<Demand> findNearbyDemands(double latitude, double longitude, double radius);
 }

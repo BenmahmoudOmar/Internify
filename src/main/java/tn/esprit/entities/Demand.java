@@ -14,7 +14,6 @@ import java.util.Set;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-@ToString
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class Demand {
     @Id
@@ -26,6 +25,8 @@ public class Demand {
     private String field;
     private Date date;
     private String status;
+    private Double latitude; // Student’s preferred location latitude
+    private Double longitude;
 
 
     @OneToMany(cascade = CascadeType.ALL, mappedBy="demand")
@@ -39,6 +40,26 @@ public class Demand {
 @JsonIgnore
     @ManyToOne
     User user;
+
+    @Override
+
+    public String toString() {
+
+        return "Demand{" +
+
+                "id=" + id +
+
+                ", title='" + title + '\'' +
+
+                ", description='" + description + '\'' +
+
+                ", date=" + date +
+
+                // Do not include responses here to avoid recursion
+
+                '}';
+
+    }
 
 
 }

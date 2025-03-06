@@ -13,7 +13,6 @@ import java.util.Date;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-@ToString
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class Response {
     @Id
@@ -25,8 +24,26 @@ public class Response {
     private String comment;
 
     @ManyToOne
-
+@JsonIgnore
     Demand demand;
+
+    @Override
+
+    public String toString() {
+
+        return "Response{" +
+
+                "id=" + id +
+
+                ", comment='" + comment + '\'' +
+
+                ", date=" + date +
+
+                // Do not include demand here to avoid recursion
+
+                '}';
+
+    }
 
 
 

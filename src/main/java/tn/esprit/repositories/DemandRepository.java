@@ -20,4 +20,7 @@ public interface DemandRepository extends JpaRepository<Demand, Long> {
     // Custom query to count demands by status
     long countByStatus(String status);
 
+    @Query("SELECT d FROM Demand d WHERE (6371 * acos(cos(radians(:lat)) * cos(radians(d.latitude)) * cos(radians(d.longitude) - radians(:lng)) + sin(radians(:lat)) * sin(radians(d.latitude)))) < :radius")
+    List<Demand> findNearbyDemands(@Param("lat") double latitude, @Param("lng") double longitude, @Param("radius") double radius);
+
 }

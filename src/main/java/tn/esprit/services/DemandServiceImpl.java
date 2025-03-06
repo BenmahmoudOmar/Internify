@@ -68,5 +68,9 @@ public class DemandServiceImpl implements IDemandService {
         return null;
     }
 
+    public List<Demand> findNearbyDemands(double latitude, double longitude, double radius) {
 
+        return demandRepository.findNearbyDemands(latitude, longitude, radius);
+
+    }
 }

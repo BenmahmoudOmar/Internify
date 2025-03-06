@@ -21,6 +21,13 @@ public class DemandRestController {
 
     IDemandService demandService;
 
+    @GetMapping("/nearby")
+
+    public List<Demand> getNearbyDemands(@RequestParam double lat, @RequestParam double lng, @RequestParam double radius) {
+
+        return demandService.findNearbyDemands(lat, lng, radius);
+
+    }
 
     @GetMapping("/getAllDemands")
     public List<Demand> getAllDemands() {
