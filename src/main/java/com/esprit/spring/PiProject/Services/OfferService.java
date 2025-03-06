@@ -78,6 +78,7 @@ public class OfferService implements IOfferService {
         return offerRepository.findAll().size();
     }
 
+    //add auto delete every day at midnight
     @Scheduled(cron = "0 0 0 * * ?") //every day at midnight
     public void AutoDeleteOffer() {
         Date today = new Date();
