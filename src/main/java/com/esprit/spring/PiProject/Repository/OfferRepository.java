@@ -14,5 +14,7 @@ import java.util.List;
 public interface OfferRepository extends JpaRepository<Offer, Long> {
     List<Offer> findByDateExpBefore(Date date);
     List<Offer> findByTitleContainingIgnoreCase(String title);
+
+    List<Offer> findByDatePubAfter(Date dateThirtyDaysAgo);
 }
 

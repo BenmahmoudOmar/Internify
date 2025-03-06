@@ -7,6 +7,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 
 import java.util.Date;
 import java.util.List;
+import java.util.Map;
 
 public interface IOfferService {
     public Offer AddOffer(Offer offer);
@@ -20,7 +21,7 @@ public interface IOfferService {
     List<Application> getAppByOfferId(Long offerId);
 
     byte[] generatePdfForOffer(Offer offer);
-
+    public Map<Offer, Integer> getBestOffers();
     void saveOffer(Offer offer);
 
     void acceptApplication(Long applicationId);

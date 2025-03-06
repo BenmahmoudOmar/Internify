@@ -27,6 +27,7 @@ import java.nio.file.Paths;
 import java.time.LocalDate;
 import java.util.Date;
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @AllArgsConstructor
@@ -104,7 +105,6 @@ public class OfferController {
                     .contentType(MediaType.APPLICATION_PDF)
                     .contentLength(pdfBytes.length)
                     .body(resource);
-
         } catch (EntityNotFoundException e) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Offer not found");
         } catch (RuntimeException e) {
@@ -128,6 +128,10 @@ public class OfferController {
     public String sendTestEmail(@RequestParam String to) {
         emailService.sendApplicationAcceptedEmail(to, "Test User", "Test Offer");
         return "Test email sent to " + to;
+    }
+    @GetMapping("/best-offers")
+    public Map<Offer, Integer> getBestOffers() {
+        return offerService.getBestOffers();
     }
 
 

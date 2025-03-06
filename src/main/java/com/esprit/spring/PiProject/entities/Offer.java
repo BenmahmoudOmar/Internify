@@ -2,6 +2,10 @@ package com.esprit.spring.PiProject.entities;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
+import jakarta.validation.constraints.Future;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -21,11 +25,19 @@ public class Offer {
   @Id
   @GeneratedValue(strategy = GenerationType.IDENTITY)
   private long id;
+  @NotBlank(message = "Le titre est requis")
+  @Size(min = 3, message = "Le titre doit contenir au moins 3 caractères")
   private String title;
+  @NotBlank(message = "La description est requise")
+  @Size(min = 10, message = "La description doit contenir au moins 10 caractères")
   private String description;
   private String image;
+  @NotNull(message = "La date de publication est requise")
   private Date datePub;
+  @NotNull(message = "La date d'expiration est requise")
+  @Future(message = "La date d'expiration doit être dans le futur")
   private Date dateExp;
+  @NotBlank(message = "La catégorie est requise")
   private String category;
   @JsonIgnore
   @OneToMany(mappedBy = "offer", cascade = CascadeType.ALL)
@@ -37,21 +49,6 @@ public class Offer {
   @ManyToOne
   User user;
 
-  public void acceptApplication(Application application) {
-    if (applications.contains(application)) {
-      application.setStatus("ACCEPTED");  // Set status as string
-    }
-  }
 
-  // Method to deny (delete) an application
-  public void denyApplication(Application application) {
-    if (applications.contains(application)) {
-      // Remove the application from the offer's set
-      applications.remove(application);
-      // Set status to DENIED as a String
-      application.setStatus("DENIED");
-      application.getOffer().getApplications().remove(application);  // Ensure the application is removed from the offer
-    }
-  }
 
 }

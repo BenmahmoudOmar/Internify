@@ -2,6 +2,8 @@ package com.esprit.spring.PiProject.entities;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -20,6 +22,8 @@ public class Comment {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private long id;
+    @NotBlank(message = "Le commentaire ne peut pas être vide.")
+    @Size(min = 5, max = 500, message = "Le commentaire doit avoir entre 5 et 500 caractères.")
     private String content;
     private Date creationDate;
     @JsonIgnore

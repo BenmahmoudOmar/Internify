@@ -18,10 +18,14 @@ import org.springframework.stereotype.Service;
 
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.List;
-import java.util.Optional;
+import java.time.LocalDate;
+import java.util.*;
+import java.time.Instant;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
+
+import static org.apache.tomcat.util.http.FastHttpDateFormat.formatDate;
 
 @Service
 @AllArgsConstructor
@@ -111,113 +115,108 @@ public class OfferService implements IOfferService {
         return null;
     }
 
-    @Override
     public byte[] generatePdfForOffer(Offer offer) {
         try (PDDocument document = new PDDocument()) {
             PDPage page = new PDPage(PDRectangle.A4);
             document.addPage(page);
 
-            // Create a content stream to write text to the page
             try (PDPageContentStream contentStream = new PDPageContentStream(document, page)) {
-                // Fonts
-                PDType1Font boldFont = PDType1Font.HELVETICA_BOLD;
-                PDType1Font regularFont = PDType1Font.HELVETICA;
-                int headerSize = 18;
-                int bodySize = 12;
-                int smallSize = 10;
-
                 float margin = 50;
-                float yStart = page.getMediaBox().getHeight() - margin;
-                float yPosition = yStart;
+                float yPosition = page.getMediaBox().getHeight() - margin;
 
-                // Add Logo to PDF
+                // Background color
+                contentStream.setNonStrokingColor(220, 230, 230);
+                contentStream.addRect(0, 0, page.getMediaBox().getWidth(), page.getMediaBox().getHeight());
+                contentStream.fill();
+
+                // Add White Box for Content
+                contentStream.setNonStrokingColor(255, 255, 255);
+                contentStream.addRect(margin - 10, margin - 10, page.getMediaBox().getWidth() - 2 * (margin - 10), yPosition - margin);
+                contentStream.fill();
+
+                // Add Logo
                 try {
                     PDImageXObject logo = PDImageXObject.createFromFile("src/main/resources/images/logo.png", document);
-                    contentStream.drawImage(logo, margin, yPosition - 100, 150, 50); // Adjust size as needed
-                    yPosition -= 60;  // Adjust the position after the logo
+                    contentStream.drawImage(logo, margin, yPosition - 50, 150, 50);
+                    yPosition -= 70;
                 } catch (IOException e) {
-                    log.error("Logo not found or cannot be added: " + e.getMessage());
+                    System.err.println("Logo not found: " + e.getMessage());
                 }
 
-                // Title Section
-                contentStream.setFont(boldFont, headerSize);
+                // Title
+                contentStream.setFont(PDType1Font.HELVETICA_BOLD, 18);
+                contentStream.setNonStrokingColor(140, 100, 50);
                 contentStream.beginText();
                 contentStream.newLineAtOffset(margin, yPosition);
-                contentStream.showText("OFFER DETAILS");
-                contentStream.endText();
-
-                yPosition -= 20;
-                contentStream.moveTo(margin, yPosition);
-                contentStream.lineTo(page.getMediaBox().getWidth() - margin, yPosition);
-                contentStream.stroke();
-                yPosition -= 20;
-
-                // Offer Title and Description
-                contentStream.setFont(boldFont, bodySize);
-                contentStream.beginText();
-                contentStream.newLineAtOffset(margin, yPosition);
-                contentStream.showText("Title:");
-                contentStream.newLineAtOffset(250, 0);
-                contentStream.showText(offer.getTitle());
-                contentStream.endText();
-                yPosition -= 15;
-
-                contentStream.setFont(regularFont, smallSize);
-                contentStream.beginText();
-                contentStream.newLineAtOffset(margin, yPosition);
-                contentStream.showText("Description: " + offer.getDescription());
-                contentStream.endText();
-                yPosition -= 40;
-
-                // Publication and Expiry Dates
-                contentStream.setFont(boldFont, bodySize);
-                contentStream.beginText();
-                contentStream.newLineAtOffset(margin, yPosition);
-                contentStream.showText("Publication Date:");
-                contentStream.newLineAtOffset(250, 0);
-                contentStream.showText("Expiry Date:");
-                contentStream.endText();
-                yPosition -= 15;
-
-                contentStream.setFont(regularFont, smallSize);
-                contentStream.beginText();
-                contentStream.newLineAtOffset(margin, yPosition);
-                contentStream.showText(offer.getDatePub().toString());
-                contentStream.newLineAtOffset(250, 0);
-                contentStream.showText(offer.getDateExp().toString());
-                contentStream.endText();
-                yPosition -= 40;
-
-                // Category Section
-                contentStream.setFont(boldFont, bodySize);
-                contentStream.beginText();
-                contentStream.newLineAtOffset(margin, yPosition);
-                contentStream.showText("Category:");
-                contentStream.endText();
-                yPosition -= 15;
-
-                contentStream.setFont(regularFont, smallSize);
-                contentStream.beginText();
-                contentStream.newLineAtOffset(margin, yPosition);
-                contentStream.showText(offer.getCategory());
+                contentStream.showText("Details d'Offre");
                 contentStream.endText();
                 yPosition -= 30;
 
-                // Optionally, you can add more formatting or sections as needed
+                // Table Header
+                float tableX = margin;
+                float tableY = yPosition;
+                float tableWidth = page.getMediaBox().getWidth() - 2 * margin;
+                float rowHeight = 20;
+                float col1Width = tableWidth * 0.4f;
+                float col2Width = tableWidth * 0.6f;
 
-            } catch (IOException e) {
-                throw new RuntimeException(e);
+                // Draw table headers
+                contentStream.setFont(PDType1Font.HELVETICA_BOLD, 12);
+                contentStream.setNonStrokingColor(0, 0, 0);
+
+                contentStream.beginText();
+                contentStream.newLineAtOffset(tableX, tableY);
+                contentStream.showText("");
+                contentStream.endText();
+
+                contentStream.beginText();
+                contentStream.newLineAtOffset(tableX + col1Width, tableY);
+                contentStream.showText("");
+                contentStream.endText();
+
+                tableY -= rowHeight;
+
+                // Draw table rows
+                contentStream.setFont(PDType1Font.HELVETICA, 12);
+
+                String[][] data = {
+                        {"Titre", offer.getTitle()},
+                        {"Description", offer.getDescription()},
+                        {"Catégorie", offer.getCategory()},
+                        {"Date de publication", formatDate(offer.getDatePub())},
+                        {"Date d'expiration", formatDate(offer.getDateExp())}
+                };
+
+                for (String[] row : data) {
+                    contentStream.beginText();
+                    contentStream.newLineAtOffset(tableX, tableY);
+                    contentStream.showText(row[0]);
+                    contentStream.endText();
+
+                    contentStream.beginText();
+                    contentStream.newLineAtOffset(tableX + col1Width, tableY);
+                    contentStream.showText(row[1]);
+                    contentStream.endText();
+
+                    tableY -= rowHeight;
+                }
             }
 
-            // Save the PDF to a byte array and return it
             ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
             document.save(byteArrayOutputStream);
             return byteArrayOutputStream.toByteArray();
-
         } catch (IOException e) {
             throw new RuntimeException("Failed to generate PDF: " + e.getMessage(), e);
         }
     }
+    private String formatDate(Date date) {
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("MMMM dd, yyyy");
+        return Instant.ofEpochMilli(date.getTime())
+                .atZone(ZoneId.systemDefault())
+                .toLocalDateTime()
+                .format(formatter);
+    }
+
 
 
     @Override
@@ -253,6 +252,25 @@ public class OfferService implements IOfferService {
         } else {
             throw new RuntimeException("Application not found");
         }
+    }
+    @Override
+    public Map<Offer, Integer> getBestOffers() {
+        LocalDate thirtyDaysAgo = LocalDate.now().minusDays(30);
+        Date dateThirtyDaysAgo = java.sql.Date.valueOf(thirtyDaysAgo);
+
+        List<Offer> offers = offerRepository.findByDatePubAfter(dateThirtyDaysAgo);
+        Map<Offer, Integer> offerScores = new HashMap<>();
+
+        for (Offer offer : offers) {
+            int numberOfComments = offer.getComments().size();
+            int numberOfApplications = offer.getApplications().size();
+            // Calculate score, here adding comments and applications
+            int score = numberOfComments + numberOfApplications;
+
+            offerScores.put(offer, score);
+        }
+
+        return offerScores;
     }
 
 

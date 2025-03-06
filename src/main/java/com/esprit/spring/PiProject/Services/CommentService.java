@@ -23,7 +23,7 @@ public class CommentService implements ICommentService{
     UserRepository userRepository;
 
     public static List<String> BAD_WORDS = Arrays.asList(
-            "fuck", "shit", "idiot" // bad words
+            "fuck", "shit", "idiot","bad word" // bad words
     );
 
     public static boolean containsBadWords(String text) {
