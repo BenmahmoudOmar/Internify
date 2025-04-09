@@ -1,6 +1,7 @@
 package com.example.gestiondocuments.Services;
 
 import com.example.gestiondocuments.Entities.*;
+import com.example.gestiondocuments.Specifications.ContractSpecifications;
 import com.twilio.Twilio;
 import com.twilio.rest.api.v2010.account.Message;
 import jakarta.annotation.PostConstruct;
@@ -18,6 +19,7 @@ import org.apache.pdfbox.pdmodel.graphics.state.PDExtendedGraphicsState;
 import org.apache.pdfbox.util.Matrix;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
@@ -28,6 +30,7 @@ import com.example.gestiondocuments.Repositories.ContractRepository;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.util.Base64;
+import java.util.Date;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -215,6 +218,14 @@ public class ContractServiceImpl implements IContractService {
     @Override
     public List<Contract> getContractsByJobSeekerId(Long jobSeekerId) {
         return contractRepository.findByJobSeekerId(jobSeekerId);
+    }
+
+    @Override
+    public List<Contract> getFilteredContracts(Long id, ContractStatus status) {
+        Specification<Contract> spec = Specification.where(ContractSpecifications.hasId(id))
+                .and(ContractSpecifications.hasStatus(status));
+
+        return contractRepository.findAll(spec); // Return all contracts that match the filters
     }
 
 

@@ -5,13 +5,14 @@ import com.example.gestiondocuments.Entities.Demand;
 import com.example.gestiondocuments.Entities.JobSeeker;
 import com.example.gestiondocuments.Entities.Offer;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
 
 @Repository
-public interface ContractRepository extends JpaRepository<Contract, Long> {
+public interface ContractRepository extends JpaRepository<Contract, Long>, JpaSpecificationExecutor<Contract> {
     List<Contract> findByJobSeekerId(Long jobSeekerId);
     List<Contract> findByEntreprise_Id(Long enterpriseId);
     @Query("SELECT DISTINCT c.offer FROM Contract c WHERE c.offer IS NOT NULL")

@@ -1,11 +1,9 @@
 package com.example.gestiondocuments.Services;
 
-import com.example.gestiondocuments.Entities.Contract;
-import com.example.gestiondocuments.Entities.Demand;
-import com.example.gestiondocuments.Entities.JobSeeker;
-import com.example.gestiondocuments.Entities.Offer;
+import com.example.gestiondocuments.Entities.*;
 import org.springframework.web.multipart.MultipartFile;
 import java.io.IOException;
+import java.util.Date;
 import java.util.List;
 import java.util.Map;
 
@@ -26,4 +24,5 @@ public interface IContractService {
     void sendEmailNotification(String recipientEmail, String contractId);
     Map<String, Long> getContractsByStatus();
     byte[] applyWatermarkAndConvertToBase64(MultipartFile file, String watermarkText) throws IOException;
+    List<Contract> getFilteredContracts(Long id, ContractStatus status);
 }

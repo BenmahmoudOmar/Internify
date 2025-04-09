@@ -27,6 +27,8 @@ public class Report {
     private Date submissionDate;
 
     private boolean validatedByCompany = false; // Default: false
+    @Lob
+    private String signature;
 
     // Relationships
     @JsonIgnore
@@ -38,4 +40,14 @@ public class Report {
     @OneToOne
     @JoinColumn(name = "offer_id", unique = true) // One report per offer
     private Offer offer;
+
+    public String getSignatureBase64() {
+        return signature;
+    }
+
+    public void setSignatureBase64(String signatureBase64) {
+        this.signature = signatureBase64;
+    }
+
+
 }

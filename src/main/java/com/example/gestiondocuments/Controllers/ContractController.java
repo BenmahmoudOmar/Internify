@@ -1,12 +1,10 @@
 package com.example.gestiondocuments.Controllers;
 
-import com.example.gestiondocuments.Entities.Contract;
-import com.example.gestiondocuments.Entities.Demand;
-import com.example.gestiondocuments.Entities.JobSeeker;
-import com.example.gestiondocuments.Entities.Offer;
+import com.example.gestiondocuments.Entities.*;
 import com.example.gestiondocuments.Services.IContractService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
@@ -18,6 +16,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.Base64;
+import java.util.Date;
 import java.util.List;
 import java.util.Map;
 
@@ -77,6 +76,14 @@ public class ContractController {
     @GetMapping("/statistics/status")
     public ResponseEntity<Map<String, Long>> getContractsByStatus() {
         return ResponseEntity.ok(contractService.getContractsByStatus());
+    }
+
+    @GetMapping("/search")
+    public List<Contract> getContracts(
+            @RequestParam(required = false) Long id,
+            @RequestParam(required = false) ContractStatus status) {
+
+        return contractService.getFilteredContracts(id, status); // Return filtered contracts
     }
 
 

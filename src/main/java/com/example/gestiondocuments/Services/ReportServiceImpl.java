@@ -4,14 +4,26 @@ import com.example.gestiondocuments.Entities.JobSeeker;
 import com.example.gestiondocuments.Entities.Offer;
 import com.example.gestiondocuments.Entities.Report;
 import com.example.gestiondocuments.Repositories.ReportRepository;
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
+import org.apache.pdfbox.pdmodel.PDDocument;
+import org.apache.pdfbox.pdmodel.PDPage;
+import org.apache.pdfbox.pdmodel.PDPageContentStream;
+import org.apache.pdfbox.pdmodel.common.PDRectangle;
+import org.apache.pdfbox.pdmodel.graphics.image.LosslessFactory;
+import org.apache.pdfbox.pdmodel.graphics.image.PDImageXObject;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.io.IOException;
+import javax.imageio.ImageIO;
+import java.awt.image.BufferedImage;
+import java.io.*;
+import java.nio.file.Files;
+import java.nio.file.Paths;
 import java.util.Base64;
 import java.util.Date;
 import java.util.List;
+import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
@@ -68,4 +80,132 @@ public class ReportServiceImpl implements IReportService {
     public void deleteReport(Long id) {
         reportRepository.deleteById(id);
     }
+
+    @Override
+    @Transactional
+    public boolean addSignatureToReport(Long reportId, String base64Signature) {
+        Optional<Report> reportOptional = reportRepository.findById(reportId);
+        if (reportOptional.isPresent()) {
+            Report report = reportOptional.get();
+            report.setSignature(base64Signature);
+            report.setValidatedByCompany(true);
+            reportRepository.save(report);
+            return true;
+        }
+        return false;
+    }
+
+    @Override
+    public Optional<byte[]> getSignedPdf(Long reportId) {
+        Optional<Report> reportOptional = reportRepository.findById(reportId);
+        if (reportOptional.isPresent()) {
+            Report report = reportOptional.get();
+            String filePath = report.getFilePath(); // Get file path
+
+            if (filePath == null || filePath.isEmpty()) {
+                return Optional.empty(); // No file path found
+            }
+
+            try {
+                // Load PDF from file path
+                File pdfFile = new File(filePath);
+                if (!pdfFile.exists()) {
+                    return Optional.empty(); // File not found
+                }
+
+                PDDocument document = PDDocument.load(pdfFile);
+                PDPage page = document.getPage(document.getNumberOfPages() - 1);
+                PDImageXObject signatureImage = createSignatureImage(report.getSignature(), document);
+
+                if (signatureImage != null) {
+                    PDPageContentStream contentStream = new PDPageContentStream(document, page, PDPageContentStream.AppendMode.APPEND, true);
+                    contentStream.drawImage(signatureImage, 450, 50, 100, 50); // Bottom right corner
+                    contentStream.close();
+                }
+
+                ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
+                document.save(outputStream);
+                document.close();
+
+                return Optional.of(outputStream.toByteArray());
+            } catch (IOException e) {
+                e.printStackTrace();
+            }
+        }
+        return Optional.empty();
+    }
+
+    @Override
+    public PDImageXObject createSignatureImage(String base64Signature, PDDocument document) {
+        try {
+            byte[] decodedBytes = Base64.getDecoder().decode(base64Signature);
+            BufferedImage bufferedImage = ImageIO.read(new ByteArrayInputStream(decodedBytes));
+
+            if (bufferedImage != null) {
+                return LosslessFactory.createFromImage(document, bufferedImage);
+            }
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+        return null;
+    }
+
+    @Override
+    public byte[] getSignedPdfWithSignature(Long reportId) {
+        try {
+            Report report = reportRepository.findById(reportId)
+                    .orElseThrow(() -> new RuntimeException("Report not found"));
+
+            // Assume the filePath contains a Base64-encoded PDF
+            String base64Pdf = report.getFilePath();  // This is the Base64-encoded PDF
+            String base64Signature = report.getSignature();  // This is the Base64-encoded signature
+
+            // Decode the Base64-encoded PDF
+            byte[] pdfBytes = Base64.getDecoder().decode(base64Pdf);
+
+            // Load the document from the decoded PDF bytes
+            PDDocument document = PDDocument.load(pdfBytes);
+            PDPage page = document.getPage(document.getNumberOfPages() - 1);
+
+            // Decode the Base64-encoded signature
+            byte[] signatureBytes = Base64.getDecoder().decode(base64Signature);
+
+            // Create an image from the signature bytes
+            PDImageXObject pdImage = LosslessFactory.createFromImage(
+                    document,
+                    ImageIO.read(new ByteArrayInputStream(signatureBytes))
+            );
+
+            // Add the signature image to the document
+            PDPageContentStream contentStream = new PDPageContentStream(document, page, PDPageContentStream.AppendMode.APPEND, true);
+            contentStream.drawImage(pdImage, 400, 50, 100, 50);  // Adjust position and size as needed
+            contentStream.close();
+
+            // Save the modified document to a byte array
+            ByteArrayOutputStream output = new ByteArrayOutputStream();
+            document.save(output);
+            document.close();
+
+            return output.toByteArray();
+        } catch (IOException e) {
+            throw new RuntimeException("Error while adding signature to PDF", e);
+        }
+    }
+
+    @Override
+    public long getValidatedReportsCount() {
+        return reportRepository.countValidatedReports();
+    }
+
+    @Override
+    public long getNotValidatedReportsCount() {
+        return reportRepository.countNotValidatedReports();
+    }
+
+
+
+
+
+
+
 }
