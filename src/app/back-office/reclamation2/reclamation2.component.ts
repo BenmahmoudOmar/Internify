@@ -4,6 +4,7 @@ import { ReclamationService } from '../../front-office/_services/reclamation.ser
 import { AuthService } from '../../front-office/_services/auth.service';
 import { Router } from '@angular/router';
 
+
 interface ReclamationState {
   reclamation: any; // Replace `any` with the actual type of your reclamation object if available
 }
@@ -14,6 +15,9 @@ interface ReclamationState {
   styleUrls: ['./reclamation2.component.css']
 })
 export class Reclamation2Component implements OnInit {
+
+
+
   reclamation: any;
   newReclamation: any = {
     user: {
@@ -28,6 +32,9 @@ export class Reclamation2Component implements OnInit {
   errorMessage: string = '';
   subject: string = '';
   message: string = '';
+  responses: any[] = []; // Array to hold the responses
+
+
   isResponseSubmitted: boolean = false;  // Track if the response has been submitted
   resolvedReclamations: any[] = []; // Store resolved/answered reclamations
 
@@ -40,16 +47,43 @@ export class Reclamation2Component implements OnInit {
   ) {}
 
   ngOnInit() {
+
+
     // Retrieve the passed reclamation object from router state
     const navigation = this.location.getState() as ReclamationState; // Typecast to ReclamationState
     if (navigation && navigation.reclamation) {
       this.reclamation = navigation.reclamation;
     }
+
+    this.ReclamationService.predict(this.reclamation.message).subscribe({
+      next: (data) => {
+        this.responses = data; // Store the response data
+       
+    
+    
+      },
+      error: (saveError) => {
+    
+        console.error('Error occurred:', saveError); // Handle the error here
+
+      }
+    });
   }
+
+ 
+
+
+
+  onResponseClick(response:string) {
+    this.message=response
+    console.log(this.message)
+
+
   
+    }
+
 
   onResponse() {
-
 
 
     // Send the email
@@ -62,7 +96,6 @@ export class Reclamation2Component implements OnInit {
             this.resolvedReclamations.push(this.reclamation);
             this.ReclamationService.saveResolvedReclamations(this.resolvedReclamations).subscribe({
               next: (saveData) => {
-                console.log('Resolved Reclamations saved successfully', saveData);
   
               
               },
@@ -120,7 +153,6 @@ setTimeout(() => {
             this.resolvedReclamations.push(this.reclamation);
             this.ReclamationService.saveResolvedReclamations(this.resolvedReclamations).subscribe({
               next: (saveData) => {
-                console.log('Resolved Reclamations saved successfully', saveData);
   
               
               },

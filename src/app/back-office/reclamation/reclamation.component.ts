@@ -1,8 +1,11 @@
 import { Component, OnInit } from '@angular/core';
 import { ReclamationService } from '../../front-office/_services/reclamation.service';
+import { ChartData, ChartOptions } from 'chart.js';
 
 import { AuthService } from '../../front-office/_services/auth.service';
 import { Router } from '@angular/router';
+import { Chart } from 'chart.js';
+
 
 
 
@@ -12,6 +15,7 @@ import { Router } from '@angular/router';
   styleUrls: ['./reclamation.component.css']
 })
 export class ReclamationComponent implements OnInit {
+ 
 
 
 
@@ -25,6 +29,8 @@ export class ReclamationComponent implements OnInit {
 
   Reclamations: any[] = [];
   Users: any[] = [];
+  data1: any;
+
 
 
   editedReclamation: any = null; // holds the reclamation being edited
@@ -56,6 +62,10 @@ itemsPerPageRecs: number = 2;
 
 
   ngOnInit(): void {
+    this.ReclamationService.stat().subscribe(data => {
+      this.createChart(data);
+    });
+
 
     this.loadReclamation();
     
@@ -73,6 +83,36 @@ itemsPerPageRecs: number = 2;
 
 
   }
+  createChart(data: any): void {
+    const canvas = document.getElementById('statisticsChart') as HTMLCanvasElement;
+    const ctx = canvas.getContext('2d');
+
+    // Check if ctx is not null
+    if (ctx) {
+        new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: ['Pending', 'Resolved'],
+                datasets: [{
+                    label: 'Count',
+                    data: [data.pending, data.resolved],
+                    backgroundColor: ['rgba(255, 99, 132, 0.2)', 'rgba(54, 162, 235, 0.2)'],
+                    borderColor: ['rgba(255, 99, 132, 1)', 'rgba(54, 162, 235, 1)'],
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                scales: {
+                    y: {
+                        beginAtZero: true
+                    }
+                }
+            }
+        });
+    } else {
+        console.error('Failed to get canvas context');
+    }
+}
 
   loadReclamation(): void {
     this.ReclamationService.getAllReclamations().subscribe({

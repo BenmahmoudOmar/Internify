@@ -18,6 +18,18 @@
         <p><strong>Created At:</strong> {{ reclamation.createdAt | date:'short' }}</p>
       </div>
     </div>
+
+    <div class="response-container">
+        <div 
+          *ngFor="let response of responses" 
+          class="response-box" 
+          (click)="onResponseClick(response)"
+        >
+          {{ response }}
+        </div>
+      </div>
+
+
   
     <!-- Response Form -->
     <div *ngIf="!isResponseSubmitted">

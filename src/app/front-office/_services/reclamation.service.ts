@@ -6,6 +6,8 @@ import { environment } from "../../../environments/environment";
 
 
 const Reclamation_url = environment.Reclamation_url + 'api/reclamations/';
+const Reclamation_url1 = environment.Reclamation_url + 'api/predict/';
+
 
 
 
@@ -41,9 +43,23 @@ export class ReclamationService {
     return this.http.post(Reclamation_url + 'save-resolved', reclamations,httpOptions);
   }
 
+
+  predict( reclamation: any): Observable<any[]> {
+    return this.http.post<any>(Reclamation_url1 + `top3`, reclamation, httpOptions);
+  }
+
+
   readResolvedReclamations(): Observable<any[]> {
     return this.http.get<any[]>(Reclamation_url + 'resolved', httpOptions);
   }
+
+
+ 
+
+  stat(): Observable<any> {
+      return this.http.get<any>(`${Reclamation_url}stats`);
+  
+    }
 
   deleteResolvedReclamations(): Observable<any[]> {
     return this.http.delete<any[]>(Reclamation_url + 'resolved/clear', httpOptions);
