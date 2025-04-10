@@ -1,0 +1,33 @@
+{"input": "How do I reset my password?", "response": "To reset your password, click on 'Forgot Password' on the login page."}
+{"input": "I cannot log in to my account.", "response": "Please check if your email and password are correct. If the issue persists, try resetting your password."}
+{"input": "How can I change my profile picture?", "response": "Go to your profile settings and click 'Change Profile Picture'."}
+{"input": "Why is my profile picture not updating?", "response": "Make sure your image meets the size and format requirements. If the issue persists, try clearing your cache and re-uploading."}
+{"input": "I cannot apply for jobs, the button is disabled.", "response": "Please check your profile for completeness and ensure you've uploaded a resume. If you're still facing issues, contact support."}
+{"input": "How do I update my contact information?", "response": "Go to your account settings, click 'Edit Profile,' and update your contact information."}
+{"input": "I can't send connection requests.", "response": "Check your account settings to ensure you're not at the maximum number of connections. If you still can't send requests, try logging out and back in."}
+{"input": "How do I report a bug on the site?", "response": "Please go to the 'Help' section and click on 'Report a Bug.' Fill out the form with the details of the issue you're experiencing."}
+{"input": "My account is locked. How can I unlock it?", "response": "Please try resetting your password. If your account is still locked, contact customer support for further assistance."}
+{"input": "How do I delete my account?", "response": "To delete your account, go to 'Account Settings' and select the 'Delete Account' option."}
+{"input": "I can't change my password.", "response": "Make sure you're following the correct procedure. If you're still having trouble, try resetting your password via the 'Forgot Password' link."}
+{"input": "How do I change my job preferences?", "response": "Go to your profile, click on 'Job Preferences,' and update your preferences."}
+{"input": "How do I contact support?", "response": "You can contact support by going to the 'Help' section and selecting 'Contact Support.' Choose your issue from the list and submit your request."}
+{"input": "How do I recover my account if I forgot my email?", "response": "If you've forgotten your email, please contact support directly and provide any information that can help us locate your account."}
+{"input": "I can't access my messages.", "response": "Check your internet connection, and ensure you're logged in. If the problem persists, try clearing your browser cache."}
+{"input": "Can I change my username?", "response": "Currently, usernames cannot be changed. However, you can update your display name in the 'Edit Profile' section."}
+{"input": "How do I update my resume?", "response": "Go to your profile, click 'Edit Profile,' and upload your updated resume in the 'Resume' section."}
+{"input": "I can't accept connection requests.", "response": "Make sure your account is active and you're not at the maximum number of connections. Try logging out and back in if the issue persists."}
+{"input": "Can I delete my messages?", "response": "Yes, you can delete your messages. Go to your inbox, open the message, and click on the 'Delete' button."}
+{"input": "I received a suspicious connection request. What should I do?", "response": "If you receive a suspicious connection request, you can report it by clicking on the 'Report' button next to the request."}
+{"input": "How do I change my email address?", "response": "You can update your email address in the 'Account Settings' section."}
+{"input": "Why am I not receiving notifications?", "response": "Check your notification settings to ensure that the relevant notifications are enabled. If you're still having issues, check if your email provider is blocking them."}
+{"input": "How do I withdraw my job application?", "response": "Go to your job applications, select the one you want to withdraw, and click on the 'Withdraw' button."}
+{"input": "Can I add a new work experience to my profile?", "response": "Yes, go to your profile and click on 'Add Experience.' Fill out the necessary details and click 'Save'."}
+{"input": "My profile is not showing up in search results. Why?", "response": "Make sure your profile is complete and public. Check your privacy settings to ensure your profile is visible to others."}
+{"input": "How can I report inappropriate content?", "response": "If you come across inappropriate content, you can report it by clicking the 'Report' button next to the content."}
+{"input": "How do I change my privacy settings?", "response": "Go to 'Settings' and click on 'Privacy.' From there, you can adjust your privacy settings."}
+{"input": "I accidentally sent a connection request. How can I cancel it?", "response": "You can cancel a sent connection request by going to the 'Sent Requests' section and clicking 'Cancel' next to the request."}
+{"input": "How do I unsubscribe from emails?", "response": "Go to 'Email Settings' and click on 'Unsubscribe' from the emails you no longer wish to receive."}
+{"input": "How can I check my profile views?", "response": "You can view the number of profile views in the 'Profile Insights' section of your account."}
+{"input": "How do I add a certificate to my profile?", "response": "Go to 'Edit Profile,' click on 'Add Certification,' and fill in the details."}
+{"input": "How do I change my password?", "response": "Go to 'Account Settings' and click on 'Change Password' to update your password."}
+{"input": "Can I change my email address?", "response": "Yes, you can change your email address by going to your 'Account Settings' and updating it under 'Personal Information'."}

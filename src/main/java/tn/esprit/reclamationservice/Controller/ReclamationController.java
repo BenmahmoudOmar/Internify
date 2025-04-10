@@ -117,4 +117,31 @@ public class ReclamationController {
             return ResponseEntity.status(500).body("Error deleting reclamation: " + e.getMessage());
         }
     }
+
+
+    @GetMapping("/stats")
+    public ReclamationStats getReclamationStats() {
+        long pending = reclamationService.countPendingReclamations();
+        long resolved = reclamationService.countResolvedReclamations();
+        return new ReclamationStats(pending, resolved);
+    }
+}
+
+class ReclamationStats {
+    private long pending;
+    private long resolved;
+
+    public ReclamationStats(long pending, long resolved) {
+        this.pending = pending;
+        this.resolved = resolved;
+    }
+
+    // Getters
+    public long getPending() {
+        return pending;
+    }
+
+    public long getResolved() {
+        return resolved;
+    }
 }

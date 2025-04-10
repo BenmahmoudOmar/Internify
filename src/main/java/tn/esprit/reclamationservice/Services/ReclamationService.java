@@ -140,4 +140,13 @@ public class ReclamationService {
     public void deleteReclamation(Long id) {
         reclamationRepository.deleteById(id);
     }
+
+
+    public long countPendingReclamations() {
+        return reclamationRepository.countByStatus(Status.PENDING);
+    }
+
+    public long countResolvedReclamations() {
+        return reclamationRepository.countByStatus(Status.RESOLVED);
+    }
 }
