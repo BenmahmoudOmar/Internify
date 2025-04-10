@@ -57,6 +57,12 @@ public class ResponseRestController {
         return responseService.getResponse(demandId);
     }
 
+    @GetMapping("/search")
+    public List<Response> searchResponsesByComment(@RequestParam String keyword) {
+        return  responseService.searchByComment(keyword);
+
+    }
+
 
 
 }

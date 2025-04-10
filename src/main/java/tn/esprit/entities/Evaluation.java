@@ -25,11 +25,11 @@ public class Evaluation {
     private String comment;
     private LocalDateTime date;
 
-
+    @JsonIgnore
     @ManyToOne
     private Demand demand;
 
-
+    @JsonIgnore
     @ManyToOne(cascade = CascadeType.ALL)
     User user;
 

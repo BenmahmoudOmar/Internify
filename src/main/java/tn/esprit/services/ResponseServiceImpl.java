@@ -1,6 +1,8 @@
 package tn.esprit.services;
 
 import lombok.AllArgsConstructor;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import tn.esprit.entities.Demand;
 import tn.esprit.entities.User;
@@ -10,8 +12,6 @@ import tn.esprit.entities.Response;
 import tn.esprit.repositories.UserRepository;
 
 import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 
@@ -23,7 +23,8 @@ public class ResponseServiceImpl implements IResponseService {
     private EmailService emailService;
     private UserRepository userRepository;
     NotificationService notificationService;
-
+    @Autowired
+    private SmsService smsService;
     @Override
     public List<Response> getAllResponses() {
         return responseRepository.findAll();
@@ -53,11 +54,31 @@ public class ResponseServiceImpl implements IResponseService {
                     "Your demand has received a response: " + comment + "\nStatus: " + status);
             notificationService.createNotification(1L,
                     "Your demand has received a response: " + response);
+            String message = "Hello " + staticUser.get().getName() + ", you received a new response to your demand: "+ response.getComment() +": "+ response.getStatus() ;
+            smsService.sendSms(staticUser.get().getPhoneNumber(), message);
             return savedResponse;
         }
         return null;
     }
-
+    @Override
+    public List<Response> searchByComment(String keyword) {
+        return responseRepository.findByCommentContainingIgnoreCase(keyword);
+    }
+    private final List<String> bannedWords = List.of("badword1", "spamword", "inappropriate");
+    public boolean containsInappropriateLanguage(String comment) {
+        String lower = comment.toLowerCase();
+        return bannedWords.stream().anyMatch(lower::contains);
+    }
+    @Override
+    @Scheduled(cron = "0 0 * * * *") // every hour
+    public void deleteInappropriateResponses() {
+        List<Response> all = responseRepository.findAll();
+        for (Response r : all) {
+            if (containsInappropriateLanguage(r.getComment())) {
+                responseRepository.delete(r);
+            }
+        }
+    }
 
     @Override
     public Response getResponse(Long demandId) {

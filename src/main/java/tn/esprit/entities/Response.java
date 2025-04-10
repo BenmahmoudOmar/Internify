@@ -46,7 +46,7 @@ public class Response {
     }
 
 
-
+    @JsonIgnore
     @ManyToOne(cascade = CascadeType.ALL)
     User user;
 }
