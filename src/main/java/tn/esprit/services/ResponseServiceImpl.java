@@ -70,15 +70,18 @@ public class ResponseServiceImpl implements IResponseService {
         return bannedWords.stream().anyMatch(lower::contains);
     }
     @Override
-    @Scheduled(cron = "0 0 * * * *") // every hour
+    @Scheduled(cron = "0 0 * * * *")
     public void deleteInappropriateResponses() {
+        System.out.println("Scheduled task is running..."); // Or use a logger
         List<Response> all = responseRepository.findAll();
         for (Response r : all) {
             if (containsInappropriateLanguage(r.getComment())) {
                 responseRepository.delete(r);
+                System.out.println("Deleted response with ID: " + r.getId());
             }
         }
     }
+
 
     @Override
     public Response getResponse(Long demandId) {
