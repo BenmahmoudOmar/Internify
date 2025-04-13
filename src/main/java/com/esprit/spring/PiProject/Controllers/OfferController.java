@@ -245,7 +245,7 @@ public class OfferController {
         if (existingOffer == null) {
             return ResponseEntity.notFound().build();
         }
-        //image
+        //stat
         // Update basic fields
         existingOffer.setTitle(title);
         existingOffer.setDescription(description);
