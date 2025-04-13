@@ -1,34 +1,38 @@
-# ConsomiTounsiA2022
-## Projet Consomi Tounsi A 2022 4ARCTIC5
+# Internify
 
-C'est une plateforme de gestion de produits 100% tunisiens.
-Le but est de gérer une boutique qui commercialise exclusivement des produits tunisiens, tout en assurant
-une bonne expérience utilisateur en facilitant l’accès aux produits ainsi que l’achat.
-En effet, l’utilisateur aura droit à une livraison à domicile ainsi qu’au service après-vente.
-Un espace caritatif est exactement fourni à travers la collecte de cagnottes ainsi que l’organisation d’évènements caritatifs.
+## Projet Internify par Yassine Hmedi
 
-#### Membres de projets:
-- Anas BASSOUMI
-- Nour MRAD
-- Ghassen RIAHI
-- Ghada CHEBBI
-- Heni HADJ SESSI
-- Nour MALLEK
+**Internify** est une plateforme intelligente d’opportunités de stage et d’emploi, inspirée de LinkedIn, mais adaptée aux besoins spécifiques des étudiants, jeunes diplômés, et entreprises.  
+Elle facilite la **mise en relation**, la **communication**, et la **gestion des candidatures** dans un espace numérique sécurisé et intelligent.
 
-#### Requirements:
-```
-MySQL (BD: comnsomitounsi)
-STS (Spring Tools Suite)
-NodeJS
-Webstorm (or others)
-type "node install" dans le console de webstorm de frontend pour installer les dépendeances
-```
-#### Notes:
+La plateforme repose sur des algorithmes avancés (IA, algorithmes d’optimisation, forêts isolées) pour garantir une **authentification sécurisée** ainsi qu’une **recommandation personnalisée** des offres.
 
-[Backend developé avec Spring BOOT Java](https://github.com/anas1412/ConsomiTounsiA2022).
+---
 
-[Frontend developé avec Angular JS](https://github.com/anas1412/ConsomiTounsiA2022Angular).
+### ⚙️ Fonctionnalités principales :
 
-NB: Il faut qu'un base de donnée nommé comnsomitounsi est crée avant de lancement pour bon fonctionnement.
+- **CRUD complet** sur les entités suivantes :
+    - Utilisateur (étudiant ou entreprise)
+    - Offre de stage/emploi
+    - Candidature
+    - Messagerie
+    - Réponse (feedback de l'entreprise)
 
+- **Authentification avancée basée sur la géolocalisation** :  
+  La connexion de l’utilisateur est validée à partir de sa position géographique pour plus de sécurité.
+
+- **Authentification intelligente par Machine Learning** :  
+  Utilisation de l’algorithme **Isolation Forest** pour détecter les comportements anormaux et les connexions suspectes.
+
+- **Messagerie temps réel** avec :
+    - Indicateur “En train d’écrire...”
+    - Statut “Vu à HH:MM”
+    - Envoi de fichiers (PDF, images, audio)
+    - Suppression/modification de messages
+
+- **Recommandations d’offres intelligentes** selon le profil de l’utilisateur
+
+---
+
+### 🛠️ Technologies utilisées :
 
