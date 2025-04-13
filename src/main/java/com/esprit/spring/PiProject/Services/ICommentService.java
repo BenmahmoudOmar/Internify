@@ -13,4 +13,6 @@ public interface ICommentService {
     public Comment GetComment(Long id);
 
     Comment addCommentToOffer(Long offerId,String content);
+
+    String reportComment(Long commentId, int userId);
 }

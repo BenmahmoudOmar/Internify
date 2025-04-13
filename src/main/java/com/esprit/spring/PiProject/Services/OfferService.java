@@ -15,17 +15,16 @@ import org.apache.pdfbox.pdmodel.font.PDType1Font;
 import org.apache.pdfbox.pdmodel.graphics.image.PDImageXObject;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.io.ByteArrayOutputStream;
+import java.io.File;
 import java.io.IOException;
 import java.time.LocalDate;
 import java.util.*;
 import java.time.Instant;
-import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
-
-import static org.apache.tomcat.util.http.FastHttpDateFormat.formatDate;
 
 @Service
 @AllArgsConstructor
@@ -35,6 +34,8 @@ public class OfferService implements IOfferService {
     OfferRepository offerRepository;
     ApplicationRepository applicationRepository;
     EmailService emailService;
+    ZoomService zoomService;
+    WebScraperService webScraperService;
 
     @Override
     public Offer AddOffer(Offer offer) {
@@ -233,14 +234,28 @@ public class OfferService implements IOfferService {
             application.setStatus("ACCEPTED");
             applicationRepository.save(application);
 
-            // Send Email Notification
-            emailService.sendApplicationAcceptedEmail("omar.ben.mahmoud2002@gmail.com",
-                    "Mr User",
-                    application.getOffer().getTitle());
+            // Generate Zoom meeting link (use the actual access token)
+            String accessToken = "eyJzdiI6IjAwMDAwMiIsImFsZyI6IkhTNTEyIiwidiI6IjIuMCIsImtpZCI6IjIyODZiYWY2LWQwNDgtNGMyZi04YzdkLWQxNjdiMTcyNWE1YiJ9.eyJhdWQiOiJodHRwczovL29hdXRoLnpvb20udXMiLCJ1aWQiOiI3aGVWQUJTYlFRV1FPT2lnSElQSnpRIiwidmVyIjoxMCwiYXVpZCI6ImYzMDJjNGI4NThlMWEwYzk2Mzg3NWI4N2E0YTQ4YTBkMjQ0ZjA5NDE2NTEwMWE1NWE4ZTYyNDk4ODgwMjkwYTEiLCJuYmYiOjE3NDQyODExMjYsImNvZGUiOiJBbzFHd05mNFJ5RzVlQVBlZ3VaUTJDSkhyZ0J4TWZZZ1EiLCJpc3MiOiJ6bTpjaWQ6SUM5d0UzbXNTZUcyam05NkUwd2xzZyIsImdubyI6MCwiZXhwIjoxNzQ0Mjg0NzI2LCJ0eXBlIjowLCJpYXQiOjE3NDQyODExMjYsImFpZCI6Iko5V2FWWEs0U3pXZ1FPUXNjMEtnUGcifQ.56is3rGCMs0Ysse1qa9gIPT9JmO-rNfKlZmtcW0ZZmLa3I3RSLImnk_E6W9Pr1xpbs104dqvWtJ8aCLlBn5U2Q"; // You should replace this with the dynamic token
+            String zoomLink = zoomService.createMeeting(
+                    "Interview for " + application.getOffer().getTitle(),   // Topic
+                    "2025-04-11T10:00:00Z",                                // Start time (example)
+                    30,                                                    // Duration in minutes
+                    accessToken                                             // OAuth token
+            );
+
+            // Send Email Notification with the Zoom link
+            emailService.sendApplicationAcceptedEmail(
+                    "omar.ben.mahmoud2002@gmail.com", // Recipient email (can be dynamically fetched)
+                    "Mr User",                         // Recipient name (can be dynamically fetched)
+                    application.getOffer().getTitle(),  // Offer title
+                    zoomLink                             // Zoom meeting link
+            );
         } else {
             throw new RuntimeException("Application not found");
         }
     }
+
+
 
 
     @Override
@@ -273,6 +288,64 @@ public class OfferService implements IOfferService {
 
         return offerScores;
     }
+    public File generateScrapedDataFile(Long offerId) throws IOException {
+        // Fetch the offer by ID
+        Offer offer = offerRepository.findById(offerId)
+                .orElseThrow(() -> new RuntimeException("Offer not found"));
+        // Get the URL to scrape from the offer's description field
+        String urlToScrape = offer.getDescription(); // Assuming description stores the URL
+        // Scrape the company data using the WebScraperService
+        Map<String, String> companyData = webScraperService.scrapeCompanyData(urlToScrape);
+        // Generate a file with the scraped data
+        String filename = "scraped_data_offer_" + offerId;
+        return webScraperService.generateFile(companyData, filename); // Generate the file
+    }
+    @Override
+    public File triggerScraping(Long offerId) throws IOException {
+        // Fetch the offer by ID
+        Offer offer = offerRepository.findById(offerId)
+                .orElseThrow(() -> new RuntimeException("Offer not found"));
+        // Get the URL to scrape from the offer's description field
+        String urlToScrape = offer.getDescription(); // Assuming description stores the URL
+        // Scrape the company data using the WebScraperService
+        Map<String, String> companyData = webScraperService.scrapeCompanyData(urlToScrape);
+        // Generate and return the file with scraped data
+        String filename = "scraped_data_offer_" + offerId;
+        return webScraperService.generateFile(companyData, filename); // Generate and return the file
+    }
+
+    public Offer updateOfferWithImage(Long id, Offer updatedOffer, MultipartFile imageFile) {
+        Offer existingOffer = offerRepository.findById(id).orElse(null);
+
+        if (existingOffer != null) {
+            existingOffer.setTitle(updatedOffer.getTitle());
+            existingOffer.setDescription(updatedOffer.getDescription());
+            existingOffer.setDatePub(updatedOffer.getDatePub());
+            existingOffer.setDateExp(updatedOffer.getDateExp());
+            existingOffer.setCategory(updatedOffer.getCategory());
+
+            // Handle image upload
+            if (imageFile != null && !imageFile.isEmpty()) {
+                try {
+                    // Save image to local directory
+                    String imagePath = "uploads/" + UUID.randomUUID() + "_" + imageFile.getOriginalFilename();
+                    File destinationFile = new File(imagePath);
+                    destinationFile.getParentFile().mkdirs(); // Create directories if not exist
+                    imageFile.transferTo(destinationFile);
+
+                    existingOffer.setImage(imagePath); // Save image path to DB (assuming your image field stores path)
+                } catch (IOException e) {
+                    throw new RuntimeException("Error saving image: " + e.getMessage());
+                }
+            }
+
+            return offerRepository.save(existingOffer);
+        }
+
+        return null;
+    }
+
 
 
 }
+

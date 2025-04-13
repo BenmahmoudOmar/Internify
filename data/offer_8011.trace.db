@@ -1,0 +1,15 @@
+2025-03-31 03:21:18.396934+01:00 jdbc[3]: exception
+org.h2.jdbc.JdbcSQLSyntaxErrorException: Syntax error in SQL statement "drop table if exists [*]user cascade "; expected "identifier"; SQL statement:
+drop table if exists user cascade  [42001-232]
+2025-03-31 03:21:18.402465+01:00 jdbc[3]: exception
+org.h2.jdbc.JdbcSQLSyntaxErrorException: Syntax error in SQL statement "create table [*]user (id integer not null, username varchar(255), primary key (id))"; expected "identifier"; SQL statement:
+create table user (id integer not null, username varchar(255), primary key (id)) [42001-232]
+2025-03-31 03:21:18.405513+01:00 jdbc[3]: exception
+org.h2.jdbc.JdbcSQLSyntaxErrorException: Syntax error in SQL statement "alter table if exists application add constraint FKldca8xj6lqb3rsqawrowmkqbg foreign key (user_id) references [*]user"; expected "identifier"; SQL statement:
+alter table if exists application add constraint FKldca8xj6lqb3rsqawrowmkqbg foreign key (user_id) references user [42001-232]
+2025-03-31 03:21:18.410250+01:00 jdbc[3]: exception
+org.h2.jdbc.JdbcSQLSyntaxErrorException: Syntax error in SQL statement "alter table if exists comment add constraint FK8kcum44fvpupyw6f5baccx25c foreign key (user_id) references [*]user"; expected "identifier"; SQL statement:
+alter table if exists comment add constraint FK8kcum44fvpupyw6f5baccx25c foreign key (user_id) references user [42001-232]
+2025-03-31 03:21:18.414257+01:00 jdbc[3]: exception
+org.h2.jdbc.JdbcSQLSyntaxErrorException: Syntax error in SQL statement "alter table if exists offer add constraint FKo0rdvexlxmyakcvw8b5aqidlk foreign key (user_id) references [*]user"; expected "identifier"; SQL statement:
+alter table if exists offer add constraint FKo0rdvexlxmyakcvw8b5aqidlk foreign key (user_id) references user [42001-232]

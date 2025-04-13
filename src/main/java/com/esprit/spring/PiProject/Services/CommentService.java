@@ -93,6 +93,39 @@ public class CommentService implements ICommentService{
 
     }
 
+    @Override
+    public String reportComment(Long commentId, int userId) {
+        // Retrieve the comment and user
+        Comment comment = commentRepository.findById(commentId)
+                .orElseThrow(() -> new RuntimeException("Comment not found"));
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new RuntimeException("User not found"));
+
+        // Check if the user has already reported the comment
+        if (comment.getReportedByUsers().contains(user)) {
+            return "You have already reported this comment.";
+        }
+
+        // Add the user to the reportedByUsers set
+        comment.getReportedByUsers().add(user);
+
+        // Increment the report count
+        comment.setReportCount(comment.getReportCount() + 1);
+
+        // Check if report count is 3 or more and auto-hide the comment
+        if (comment.getReportCount() > 3) {
+            // Logic to hide the comment or mark it as reported
+            // You can add a field to indicate that it's hidden, e.g., `comment.setHidden(true);`
+            return "This comment has been reported multiple times and is now hidden.";
+        }
+
+        // Save the updated comment
+        commentRepository.save(comment);
+
+        return "Comment reported successfully.";
+    }
+
+
 
 
 

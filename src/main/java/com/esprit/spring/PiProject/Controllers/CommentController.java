@@ -4,6 +4,7 @@ import com.esprit.spring.PiProject.Services.ICommentService;
 import com.esprit.spring.PiProject.entities.Application;
 import com.esprit.spring.PiProject.entities.Comment;
 import lombok.AllArgsConstructor;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -39,5 +40,10 @@ public class CommentController {
     @PutMapping("/Add-Comment-Offer/{offerId}")
      public Comment addCommentOffer(@PathVariable Long offerId, @RequestParam String content) {
         return commentService.addCommentToOffer(offerId,content);
+    }
+    @PutMapping("/comments/{id}/report/{userId}")
+    public ResponseEntity<String> reportComment(@PathVariable Long id, @PathVariable int userId) {
+        String message = commentService.reportComment(id, userId);
+        return ResponseEntity.ok(message);
     }
 }

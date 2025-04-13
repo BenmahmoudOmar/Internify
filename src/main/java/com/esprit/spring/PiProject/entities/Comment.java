@@ -34,6 +34,16 @@ public class Comment {
     @ManyToOne
     @JoinColumn(name = "user_id")
     private User user;
+    @Column(name = "report_count")
+    private int reportCount = 0;
+    @ManyToMany
+    @JoinTable(
+            name = "reported_users",
+            joinColumns = @JoinColumn(name = "comment_id"),
+            inverseJoinColumns = @JoinColumn(name = "user_id")
+    )
+    private Set<User> reportedByUsers;
+
 
 
 }

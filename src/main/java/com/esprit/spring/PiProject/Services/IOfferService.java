@@ -3,9 +3,10 @@ package com.esprit.spring.PiProject.Services;
 import com.esprit.spring.PiProject.entities.Application;
 import com.esprit.spring.PiProject.entities.Comment;
 import com.esprit.spring.PiProject.entities.Offer;
-import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.multipart.MultipartFile;
 
-import java.util.Date;
+import java.io.File;
+import java.io.IOException;
 import java.util.List;
 import java.util.Map;
 
@@ -27,4 +28,10 @@ public interface IOfferService {
     void acceptApplication(Long applicationId);
 
     void denyApplication(Long applicationId);
+
+    File generateScrapedDataFile(Long offerId) throws IOException;
+
+    File triggerScraping(Long offerId) throws IOException;
+
+    Offer updateOfferWithImage(Long id, Offer offer, MultipartFile imageFile);
 }
