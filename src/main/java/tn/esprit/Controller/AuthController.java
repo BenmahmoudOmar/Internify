@@ -552,7 +552,7 @@ public class AuthController {
 
 
         // If the user logs in from a different city/country, trigger 2FA
-
+// If the user logs in from a different city/country, trigger 2FA
         return ResponseEntity.ok(new JwtResponse(jwt, userDetails.getId(), userDetails.getUsername(), userDetails.getEmail(), roles, user.getIsVerified(), user.getPhone()));
     }
 
