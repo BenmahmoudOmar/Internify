@@ -27,6 +27,8 @@ public class Demand {
     private String status;
     private Double latitude; // Student’s preferred location latitude
     private Double longitude;
+    @Lob
+    private String cv;
 
 
     @OneToMany(cascade = CascadeType.ALL, mappedBy="demand")

@@ -13,7 +13,6 @@ import java.util.List;
 @RestController
 @AllArgsConstructor
 @RequestMapping("/api/evaluations")
-@CrossOrigin(origins = "http://localhost:4200")
 public class EvaluationRestController {
     IEvaluationService evaluationService;
 

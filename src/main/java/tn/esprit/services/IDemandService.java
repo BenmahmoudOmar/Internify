@@ -1,7 +1,9 @@
 package tn.esprit.services;
 
+import org.springframework.web.multipart.MultipartFile;
 import tn.esprit.entities.Demand;
 
+import java.io.IOException;
 import java.util.List;
 
 public interface IDemandService {
@@ -16,7 +18,7 @@ public interface IDemandService {
 
     List<Demand> searchDemandsByField(String field);
 
-    Demand addDemand(Demand demand) ;
+    Demand addDemand(Demand demand, MultipartFile cvFile) throws IOException;
 
     void deleteDemand(Long id);
     

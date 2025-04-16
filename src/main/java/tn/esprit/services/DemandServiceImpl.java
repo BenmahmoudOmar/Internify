@@ -2,10 +2,13 @@ package tn.esprit.services;
 
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 import tn.esprit.repositories.DemandRepository;
 import tn.esprit.entities.Demand;
 
+import java.io.IOException;
 import java.time.LocalDate;
+import java.util.Base64;
 import java.util.List;
 
 @Service
@@ -44,8 +47,16 @@ public class DemandServiceImpl implements IDemandService {
     }
 
     @Override
-    public Demand addDemand(Demand demand) {
+    public Demand addDemand(Demand demand, MultipartFile cvFile) throws IOException {
+        // Encode CV to Base64 if file is provided
+        if (cvFile != null && !cvFile.isEmpty()) {
+            demand.setCv(Base64.getEncoder().encodeToString(cvFile.getBytes())); // Convert to Base64
+        }
+
+        // Set the current date for the demand
         demand.setDate(java.sql.Date.valueOf(LocalDate.now()));
+
+        // Save and return the demand
         return demandRepository.save(demand);
     }
 
@@ -55,7 +66,7 @@ public class DemandServiceImpl implements IDemandService {
     }
 
     @Override
-    public Demand updateDemand(Long id,Demand demand) {
+    public Demand updateDemand(Long id, Demand demand) {
         Demand existingDemand = demandRepository.findById(id).orElse(null);
         if (existingDemand != null) {
             existingDemand.setTitle(demand.getTitle());
@@ -63,10 +74,17 @@ public class DemandServiceImpl implements IDemandService {
             existingDemand.setField(demand.getField());
             existingDemand.setDate(java.sql.Date.valueOf(LocalDate.now()));
             existingDemand.setStatus(demand.getStatus());
+
+            // Update the CV if it's changed
+            if (demand.getCv() != null && demand.getCv().length() > 0) {
+                existingDemand.setCv(demand.getCv());  // Update CV with the new one
+            }
+
             return demandRepository.save(existingDemand);
         }
         return null;
     }
+
 
     public List<Demand> findNearbyDemands(double latitude, double longitude, double radius) {
 

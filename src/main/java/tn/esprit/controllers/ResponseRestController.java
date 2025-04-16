@@ -13,7 +13,6 @@ import java.util.List;
 @RestController
 @AllArgsConstructor
 @RequestMapping("/api/responses")
-@CrossOrigin(origins = "http://localhost:4200")
 public class ResponseRestController {
     IResponseService responseService;
 
@@ -58,8 +57,8 @@ public class ResponseRestController {
     }
 
     @GetMapping("/search")
-    public List<Response> searchResponsesByComment(@RequestParam String keyword) {
-        return  responseService.searchByComment(keyword);
+    public List<Response> searchResponsesByComment(@RequestParam String comment) {
+        return  responseService.searchByComment(comment);
 
     }
 

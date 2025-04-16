@@ -13,7 +13,6 @@ import java.util.List;
 @RestController
 @AllArgsConstructor
 @RequestMapping("/api/notifications")
-@CrossOrigin(origins = "http://localhost:4200")
 public class NotificationController {
     @Autowired
     private NotificationService notificationService;

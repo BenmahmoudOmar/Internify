@@ -54,8 +54,10 @@ public class ResponseServiceImpl implements IResponseService {
                     "Your demand has received a response: " + comment + "\nStatus: " + status);
             notificationService.createNotification(1L,
                     "Your demand has received a response: " + response);
-            String message = "Hello " + staticUser.get().getName() + ", you received a new response to your demand: "+ response.getComment() +": "+ response.getStatus() ;
-            smsService.sendSms(staticUser.get().getPhoneNumber(), message);
+            String message = "Hello " + staticUser.get().getUsername() + ", you received a new response to your demand: "+ response.getComment() +": "+ response.getStatus() ;
+            String phoneNumber = "+216" + staticUser.get().getPhone();
+            smsService.sendSms(phoneNumber, message);
+
             return savedResponse;
         }
         return null;
