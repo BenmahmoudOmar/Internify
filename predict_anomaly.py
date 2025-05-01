@@ -1,53 +1,79 @@
 import pandas as pd
+import numpy as np
+from sklearn.ensemble import RandomForestClassifier
 from sklearn.preprocessing import LabelEncoder
-from sklearn.preprocessing import MinMaxScaler
+from sklearn.model_selection import train_test_split
+from imblearn.over_sampling import SMOTE
 
-# 📌 Charger les données JSON
-data = pd.read_json("user_agent_info.json")
+# Load data
+df = pd.read_json('user_agent_info.json')
 
-# 🚀 1️⃣ TRAITEMENT DES VALEURS MANQUANTES
-data.fillna("Unknown", inplace=True)
+# Extract major browser version (e.g., "110.0.1587.56" → 110)
+df['browserVersion'] = df['browserVersion'].apply(lambda x: int(str(x).split('.')[0]))
 
-# 🚀 2️⃣ ENCODAGE DES VARIABLES CATÉGORIQUES
-label_encoders = {}
-categorical_columns = ["browserName", "deviceName", "clientIp", "Username", "userAgentString", "browserVersion", "deviceType", "osName", "osVersion"]
+# Label encode categorical features
+# 🔁 Replace missing values with "unknown"
 
-for col in categorical_columns:
-	label_encoders[col] = LabelEncoder()
-	data[col] = label_encoders[col].fit_transform(data[col])
+encoders = {}
+for col in ['browserName', 'deviceName', 'deviceType', 'osName', 'osVersion', 'clientIp']:
+	le = LabelEncoder()
+	df[col] = le.fit_transform(df[col])
+	encoders[col] = le
+	df[col] = df[col].fillna("unknown")
 
-# 🚀 3️⃣ AJOUTER UNE COLONNE DE TIMESTAMP (si elle n'existe pas déjà)
-data["timestamp"] = pd.to_datetime("now")
 
-# 🚀 4️⃣ CONVERTIR LE TIMESTAMP EN SECONDES
-data["timestamp_seconds"] = data["timestamp"].astype(int) / 10**9  # Convert to seconds
+# Ajouter une colonne 'Anomaly' initialisée à 0
+df['Anomaly'] = 0
 
-# 🚀 5️⃣ NORMALISER LE TIMESTAMP ENTRE 0 ET 1
-scaler = MinMaxScaler()
-data["timestamp_normalized"] = scaler.fit_transform(data[["timestamp_seconds"]])
+baseline_map = {}  # Dictionnaire pour stocker les environnements connus par utilisateur
 
-# 🚀 6️⃣ IDENTIFIER LES ANOMALIES POUR LES LIGNES CONSÉCUTIVES
-anomalies = []
+for idx, row in df.iterrows():
+	user = row['Username']
 
-for i in range(1, len(data)):
-	# Compare la ligne actuelle avec la ligne précédente
-	if (data["browserName"][i] == data["browserName"][i-1] and
-			data["deviceName"][i] == data["deviceName"][i-1] and
-			data["clientIp"][i] == data["clientIp"][i-1]):
-		# La deuxième ligne consécutive reçoit l'anomalie 0
-		anomalies.append(0)
+	# Extraire les caractéristiques du login
+	features = row[['browserName', 'deviceName', 'deviceType', 'osName', 'osVersion', 'clientIp']].values
+
+	if user not in baseline_map:
+		# ✅ Premier login de l'utilisateur → considéré comme normal
+		baseline_map[user] = [features]  # Enregistrer ce profil comme référence
+		df.at[idx, 'Anomaly'] = 0
 	else:
-		# La première ligne ou la ligne différente reçoit l'anomalie 1
-		anomalies.append(1)
+		# 🔍 L'utilisateur a déjà des connexions précédentes
+		known_profiles = baseline_map[user]
+		match_found = False  # Pour vérifier si on retrouve un environnement similaire
 
-# Ajouter l'anomalie pour la première ligne (qui n'a pas de ligne précédente pour comparaison)
-anomalies.insert(0, 1)
+		# Comparer ce login avec tous les profils connus
+		for baseline in known_profiles:
+			diff_count = np.sum(features != baseline)  # Compter les différences
+			if diff_count < 2:
+				# ✅ Profil similaire trouvé → pas une anomalie
+				match_found = True
+				break
 
-# Ajouter la colonne d'anomalies au dataframe
-data["Anomaly"] = anomalies
+		if match_found:
+			df.at[idx, 'Anomaly'] = 0  # Pas une anomalie
+		else:
+			df.at[idx, 'Anomaly'] = 1  # 🚨 Nouvel environnement → anomalie détectée
+			baseline_map[user].append(features)  # Apprendre ce nouveau profil pour l'avenir
+
+# Prepare data
+feature_cols = ['browserName', 'browserVersion', 'deviceName', 'deviceType', 'osName', 'osVersion', 'clientIp']
+X = df[feature_cols]
+y = df['Anomaly']
+
+#  génère artificiellement de nouveaux exemples pour la classe minoritaire dans notre cas anomaie 0
+smote = SMOTE(random_state=42)
+X_resampled, y_resampled = smote.fit_resample(X, y)
+
+# Train/test split
+X_train, X_test, y_train, y_test = train_test_split(X_resampled, y_resampled, test_size=0.2, random_state=42)
+
+# Train Random Forest
+clf = RandomForestClassifier(n_estimators=100, random_state=42)
+clf.fit(X_train, y_train)
 
 # 📌 Convertir les résultats en JSON
-result_json = data[["browserName", "deviceName", "clientIp", "Username", "userAgentString", "browserVersion", "deviceType", "osName", "osVersion", "timestamp_normalized", "Anomaly"]].to_dict(orient="records")
+result_json = df[["browserName", "deviceName", "clientIp", "Anomaly"]].tail(10).to_dict(orient="records")
 
 # ✅ Affichage des anomalies détectées
 print(result_json)

@@ -26,7 +26,7 @@ public class AnomalyController {
     public ResponseEntity<String> predictAnomaly() {
         try {
             // Call the Python script (no input JSON as it's always the same)
-            ProcessBuilder processBuilder = new ProcessBuilder("C:\\\\Users\\\\Dell\\\\Desktop\\\\ConsomiTounsiA2022-main\\\\venv\\\\Scripts\\\\python.exe", pythonScriptPath, modelPath);
+            ProcessBuilder processBuilder = new ProcessBuilder("C:\\\\Users\\\\Dell\\\\Desktop\\\\User\\\\.venv\\\\Scripts\\\\python.exe", pythonScriptPath, modelPath);
             processBuilder.redirectErrorStream(true);
 
             Process process = processBuilder.start();

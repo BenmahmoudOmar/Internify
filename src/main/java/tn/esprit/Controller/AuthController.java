@@ -264,7 +264,7 @@ public class AuthController {
 
 
 
-        File file = new File(loginRequest.getUsername() + "locations.json");
+      //  File file = new File(loginRequest.getUsername() + "locations.json");
 
         LocationStorageUtil.saveUserAgentInfo(objectMapper, extractedInfo);
 
@@ -277,15 +277,15 @@ public class AuthController {
 
 
 
-        if (!file.exists() || file.length() == 0) {
-            LocationStorageUtil.saveLocation(user.getUsername(), latitude, longitude, city, country);
-        } else {
+       // if (!file.exists() || file.length() == 0) {
+      //      LocationStorageUtil.saveLocation(user.getUsername(), latitude, longitude, city, country);
+      //  } else {
 
             // Read last stored location
             UserLocation savedLocation = LocationStorageUtil.readLocation(user.getUsername());
 
 
-            if ((!savedLocation.getCity().equals(city) || !savedLocation.getCountry().equals(country)) &&(responseBody.has("Anomaly") && responseBody.getInt("Anomaly") == 1) ) {
+          /*  if ((!savedLocation.getCity().equals(city) || !savedLocation.getCountry().equals(country)) &&(responseBody.has("Anomaly") && responseBody.getInt("Anomaly") == 1) ) {
                 LocationStorageUtil.saveLocationNoOverwrite(user.getUsername(), latitude, longitude, city, country);
                 return ResponseEntity
                         .badRequest()
@@ -296,7 +296,7 @@ public class AuthController {
                         .badRequest()
                         .body(new MessageResponse("Login from a new location detected ! Please verify via 2FA."));
             } else {                LocationStorageUtil.saveLocation(user.getUsername(), latitude, longitude, city, country);
-            }
+            }*/
 
 
 
@@ -305,7 +305,7 @@ public class AuthController {
                         .badRequest()
                         .body(new MessageResponse("Login from Another Device."));
             }
-        }
+       // }
 
 
         // If Anomaly == 1, return a bad request with a custom message
