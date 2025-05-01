@@ -1,17 +1,1 @@
-[ {
-  "id" : 11,
-  "subject" : "dfdsKLMFDKSLM",
-  "message" : "forgot password",
-  "createdAt" : "2025-04-10T18:21:49",
-  "user" : {
-    "id" : 1,
-    "username" : "adminsdfdsf",
-    "email" : "yassinehemedi2@gmail.com",
-    "password" : "dsfd",
-    "phone" : 55699160,
-    "twoFactorSecret" : null,
-    "keycloakId" : "dsfdf",
-    "isVerified" : 0
-  },
-  "status" : "RESOLVED"
-} ]
+[ ]
