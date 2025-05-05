@@ -35,6 +35,10 @@ public class Entreprise {
 
 	private String companyWebsite;
 
+	private Double ratings = 0.0;
+	private Double reviewCount = 0.0;
+	private String hq = "Unknown HQ";
+
 
 	@OneToOne(cascade = CascadeType.ALL) // Cascade the save operation to User
 

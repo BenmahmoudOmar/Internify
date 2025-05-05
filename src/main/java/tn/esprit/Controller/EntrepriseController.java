@@ -1,5 +1,6 @@
 package tn.esprit.Controller;
 
+import com.opencsv.exceptions.CsvException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -7,8 +8,11 @@ import org.springframework.web.bind.annotation.*;
 import tn.esprit.Entities.Entreprise;
 import tn.esprit.Repository.EntrepriseRepository;
 import tn.esprit.Services.EntrepriseService;
+import tn.esprit.utility.CompanyDatasetService;
 
+import java.io.IOException;
 import java.util.List;
+import java.util.Optional;
 
 @CrossOrigin(origins = "*", maxAge = 3600)
 @RestController
@@ -20,6 +24,9 @@ public class EntrepriseController {
     @Autowired
 
     EntrepriseService service;
+
+    @Autowired
+    private CompanyDatasetService companyDatasetService;
 
 
     @Autowired
@@ -33,10 +40,16 @@ public class EntrepriseController {
     }
 
     @GetMapping("/getEntrepriseByUserId/{userId}")
-    public ResponseEntity<Entreprise> getEntrepriseByUserId(@PathVariable Long userId) {
+    public ResponseEntity<Entreprise> getEntrepriseByUserId(@PathVariable Long userId) throws IOException, CsvException {
+        Optional<Entreprise> optionalEntreprise = entrepriseRepository.findByUserId(userId);
+
+        companyDatasetService.overwriteCompany(optionalEntreprise.get());
+
         return service.getEntrepriseByUserId(userId)
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
+
+
     }
 
 

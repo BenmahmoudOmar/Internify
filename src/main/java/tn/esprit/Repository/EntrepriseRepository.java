@@ -20,6 +20,8 @@ public interface EntrepriseRepository extends JpaRepository<Entreprise, Long> {
 
     // Custom query method to find an Entreprise by the associated User ID
     Optional<Entreprise> findByUserId(Long userId);
+    Optional<Entreprise> findByUser_Username(String Username);
+
 
     @Query("SELECT e FROM Entreprise e WHERE " +
             "(:searchTerm IS NULL OR LOWER(e.user.username) LIKE LOWER(CONCAT('%', :searchTerm, '%')) OR " +

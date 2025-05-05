@@ -85,7 +85,8 @@ for idx, row in df.iterrows():
 feature_cols = ['browserName', 'browserVersion', 'deviceName', 'deviceType', 'osName', 'osVersion', 'clientIp']
 X = df[feature_cols]
 y = df['Anomaly']
-
+print(X)
+print(y)
 # ⚖️ Balance the dataset using SMOTE
 # data preprocessing technique
 smote = SMOTE(random_state=42)

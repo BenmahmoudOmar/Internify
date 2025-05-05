@@ -10038,4 +10038,44 @@
   "osName" : "Cloud",
   "osVersion" : "??",
   "clientIp" : "197.240.164.178"
+}, {
+  "Username" : "vermeg",
+  "userAgentString" : "Java/20",
+  "browserName" : "Java",
+  "browserVersion" : "20",
+  "deviceName" : "Oracle Java",
+  "deviceType" : "Robot",
+  "osName" : "Cloud",
+  "osVersion" : "??",
+  "clientIp" : "197.1.2.210"
+}, {
+  "Username" : "yassinehemedi",
+  "userAgentString" : "Java/20",
+  "browserName" : "Java",
+  "browserVersion" : "20",
+  "deviceName" : "Oracle Java",
+  "deviceType" : "Robot",
+  "osName" : "Cloud",
+  "osVersion" : "??",
+  "clientIp" : "197.1.2.210"
+}, {
+  "Username" : "yassine.hmedi",
+  "userAgentString" : "Java/20",
+  "browserName" : "Java",
+  "browserVersion" : "20",
+  "deviceName" : "Oracle Java",
+  "deviceType" : "Robot",
+  "osName" : "Cloud",
+  "osVersion" : "??",
+  "clientIp" : "197.1.2.210"
+}, {
+  "Username" : "vermeg",
+  "userAgentString" : "Java/20",
+  "browserName" : "Java",
+  "browserVersion" : "20",
+  "deviceName" : "Oracle Java",
+  "deviceType" : "Robot",
+  "osName" : "Cloud",
+  "osVersion" : "??",
+  "clientIp" : "197.1.2.210"
 } ]

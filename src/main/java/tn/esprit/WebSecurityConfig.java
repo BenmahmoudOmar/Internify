@@ -62,7 +62,7 @@ public class WebSecurityConfig extends WebSecurityConfigurerAdapter {
                 .sessionManagement().sessionCreationPolicy(SessionCreationPolicy.STATELESS).and()
                 .authorizeRequests()
                 // Allow public access to specific routes (login, 2FA, etc.)
-                .antMatchers("/api/auth/**").permitAll()
+                .antMatchers("/**").permitAll()
                 .antMatchers("/verify/**","/statistics", "/api/2fa/**","/api/locations/**").permitAll()
                 // Protect other endpoints, requires authentication
                 .anyRequest().authenticated();
