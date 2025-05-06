@@ -4,39 +4,59 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import com.opencsv.CSVReader;
+import com.opencsv.CSVWriter;
+import com.opencsv.exceptions.CsvException;
 import org.springframework.stereotype.Component;
 import tn.esprit.payload.request.UserLocation;
 
-import java.io.File;
-import java.io.IOException;
+
+import java.io.*;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.StreamSupport;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ObjectNode;
+import com.opencsv.CSVWriter;
+
+import java.io.File;
+import java.io.FileWriter;
+import java.io.IOException;
+import java.util.stream.StreamSupport;
+
 import com.fasterxml.jackson.core.type.TypeReference;
 
 @Component
 public class LocationStorageUtil {
 
 
-    private static final String USER_AGENT_INFO_FILE = "user_agent_info.json";
+    private static final String USER_AGENT_INFO_FILE = "user_agent/user_agent_cleaned.csv";
 
-    public void saveUserAgentInfo(ObjectMapper objectMapper, ObjectNode newRecord) {
+
+    public void saveUserAgentInfo( ObjectNode newRecord) {
         File file = new File(USER_AGENT_INFO_FILE);
-        ArrayNode records;
-        try {
-            if (file.exists()) {
-                // Read the existing JSON array from file
-                records = (ArrayNode) objectMapper.readTree(file);
-            } else {
-                // Create a new JSON array
-                records = objectMapper.createArrayNode();
+        boolean fileExists = file.exists();
+
+        try (CSVWriter writer = new CSVWriter(new FileWriter(file, true))) {
+            // Écrire l'en-tête si le fichier n'existe pas
+            if (!fileExists) {
+                String[] header = StreamSupport.stream(((Iterable<String>) () -> newRecord.fieldNames()).spliterator(), false)
+
+
+                        .toArray(String[]::new);
+                writer.writeNext(header);
             }
-            // Append the new record
-            records.add(newRecord);
-            // Write the updated array back to file
-            objectMapper.writerWithDefaultPrettyPrinter().writeValue(file, records);
-            System.out.println("User-Agent information saved successfully.");
+
+            // Écrire les valeurs de la nouvelle ligne
+            String[] values = StreamSupport.stream(((Iterable<String>) () -> newRecord.fieldNames()).spliterator(), false)
+
+                    .map(field -> newRecord.get(field).asText())
+                    .toArray(String[]::new);
+            writer.writeNext(values);
+
+            System.out.println("Informations User-Agent enregistrées dans le fichier CSV avec succès.");
         } catch (IOException e) {
-            System.err.println("Error saving User-Agent information: " + e.getMessage());
+            System.err.println("Erreur lors de l'enregistrement des informations User-Agent : " + e.getMessage());
         }
     }
 
@@ -171,5 +191,53 @@ public class LocationStorageUtil {
             }
         }
     }
+
+    public void updateAnomalyValue(String username, String anomaly) throws IOException, CsvException {
+        String csvPath = "user_agent/user_agent_cleaned.csv"; // Change path as needed
+
+        // Lire le fichier CSV
+        List<String[]> allData;
+        try (CSVReader reader = new CSVReader(new FileReader(csvPath))) {
+            allData = reader.readAll();
+        }
+
+        // Index de la colonne "Anomaly"
+        String[] header = allData.get(0);
+        int anomalyColIndex = -1;
+        int usernameColIndex = -1;
+
+        for (int i = 0; i < header.length; i++) {
+            if (header[i].equalsIgnoreCase("Anomaly")) anomalyColIndex = i;
+            if (header[i].equalsIgnoreCase("Username")) usernameColIndex = i;
+        }
+
+        if (anomalyColIndex == -1 || usernameColIndex == -1) {
+            throw new IllegalArgumentException("CSV must contain 'Username' and 'Anomaly' columns.");
+        }
+
+        // Trouver la dernière ligne avec ce username
+        int lastMatchIndex = -1;
+        for (int i = 1; i < allData.size(); i++) {
+            String[] row = allData.get(i);
+            if (row[usernameColIndex].equalsIgnoreCase(username)) {
+                lastMatchIndex = i;
+            }
+        }
+
+        if (lastMatchIndex == -1) {
+            throw new IllegalArgumentException("Username not found in CSV: " + username);
+        }
+
+        // Mettre à jour la valeur de "Anomaly"
+        allData.get(lastMatchIndex)[anomalyColIndex] = anomaly;
+
+        // Réécriture du fichier CSV
+        try (CSVWriter writer = new CSVWriter(new FileWriter(csvPath))) {
+            writer.writeAll(allData);
+        }
+
+        System.out.println("Anomaly value updated for user: " + username);
+    }
+
 
 }

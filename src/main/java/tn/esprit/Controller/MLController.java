@@ -52,7 +52,6 @@ public class MLController {
 
             try {
                 float percentage = Float.parseFloat(result);
-                companyDatasetService.updateScoreAttractivite(name, String.format("%.2f", percentage));
 
                 return ResponseEntity.ok(String.valueOf(percentage));
 
@@ -60,8 +59,6 @@ public class MLController {
             } catch (NumberFormatException e) {
                 System.err.println("Invalid number returned from Python script: " + result);
                 return ResponseEntity.status(500).body("{\"message\": \"Invalid number returned from Python script\"}");
-            } catch (CsvException e) {
-                throw new RuntimeException(e);
             }
 
         } catch (IOException | InterruptedException | JSONException e) {

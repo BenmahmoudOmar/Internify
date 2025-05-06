@@ -7,6 +7,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.*;
 import java.util.stream.Collectors;
 
+import com.opencsv.exceptions.CsvException;
 import org.codehaus.jettison.json.JSONException;
 import org.codehaus.jettison.json.JSONObject;
 import org.springframework.security.authentication.BadCredentialsException;
@@ -145,7 +146,7 @@ public class AuthController {
 
 
 
-    @PostMapping("/signin")
+  /*  @PostMapping("/signin")
     public ResponseEntity<?> authenticateUser(
             @Valid @RequestBody LoginRequest loginRequest,HttpServletRequest request,
             @RequestHeader(value = "X-Forwarded-For", required = false) String clientIp) throws JSONException {
@@ -215,15 +216,14 @@ public class AuthController {
             extractedInfo = objectMapper.createObjectNode();
             extractedInfo.put("Username", loginRequest.getUsername());
 
-            extractedInfo.put("userAgentString", fullUAInfo.path("userAgentString").asText());
             extractedInfo.put("browserName", fullUAInfo.path("name").asText());
             extractedInfo.put("browserVersion", fullUAInfo.path("version").asText());
             extractedInfo.put("deviceName", fullUAInfo.path("device").path("name").asText());
             extractedInfo.put("deviceType", fullUAInfo.path("device").path("type").asText());
             extractedInfo.put("osName", fullUAInfo.path("operatingSystem").path("name").asText());
-            extractedInfo.put("osVersion", fullUAInfo.path("operatingSystem").path("version").asText());
             extractedInfo.put("clientIp", clientIp);
             // You can add more fields if needed
+            //Username,browserName,browserVersion,deviceName,deviceType,osName,clientIp,Anomaly
 
             // Save the extracted info into a JSON file
 
@@ -237,7 +237,6 @@ public class AuthController {
 
 
         System.out.println(clientIp);
-        RestTemplate restTemplate = new RestTemplate();
 
 
 
@@ -246,18 +245,6 @@ public class AuthController {
 
 
 
-        // Get user's location from IP
-        LocationResponse location = GeolocationUtil.getLocationFromIP(clientIp);
-        if (location == null) {
-            return ResponseEntity.badRequest().body(new MessageResponse("Error: Could not determine location."));
-        }
-
-        double latitude = location.getLatitude();
-        double longitude = location.getLongitude();
-
-
-        String city = location.getCity();
-        String country = location.getCountry();
 
 
 
@@ -266,13 +253,18 @@ public class AuthController {
 
       //  File file = new File(loginRequest.getUsername() + "locations.json");
 
-        LocationStorageUtil.saveUserAgentInfo(objectMapper, extractedInfo);
+        LocationStorageUtil.saveUserAgentInfo(extractedInfo);
+            AnomalyController.test();
 
 
-        ResponseEntity<String> anomalyResponse = AnomalyController.predictAnomaly();
+            ResponseEntity<String> anomalyResponse = AnomalyController.predictAnomaly(loginRequest.getUsername());
+
 
         // Check if the anomalyResponse contains an anomaly
         JSONObject responseBody = new JSONObject(anomalyResponse.getBody());
+        int anomaly = responseBody.getInt("Anomaly");
+
+
         System.out.println( responseBody);
 
 
@@ -285,7 +277,7 @@ public class AuthController {
             UserLocation savedLocation = LocationStorageUtil.readLocation(user.getUsername());
 
 
-          /*  if ((!savedLocation.getCity().equals(city) || !savedLocation.getCountry().equals(country)) &&(responseBody.has("Anomaly") && responseBody.getInt("Anomaly") == 1) ) {
+            if ((!savedLocation.getCity().equals(city) || !savedLocation.getCountry().equals(country)) &&(responseBody.has("Anomaly") && responseBody.getInt("Anomaly") == 1) ) {
                 LocationStorageUtil.saveLocationNoOverwrite(user.getUsername(), latitude, longitude, city, country);
                 return ResponseEntity
                         .badRequest()
@@ -296,7 +288,7 @@ public class AuthController {
                         .badRequest()
                         .body(new MessageResponse("Login from a new location detected ! Please verify via 2FA."));
             } else {                LocationStorageUtil.saveLocation(user.getUsername(), latitude, longitude, city, country);
-            }*/
+            }
 
 
 
@@ -324,7 +316,7 @@ public class AuthController {
                     .badRequest()
                     .body(new MessageResponse("Password  Incorrect"));            }
     }
-
+*/
 
 
     //http://localhost:8085/SpringMVC/api/auth/signup
@@ -497,6 +489,51 @@ public class AuthController {
     }
 
 
+    @PostMapping("/signin")
+    public ResponseEntity<?> authenticateUser(
+            @Valid @RequestBody LoginRequest loginRequest,HttpServletRequest request,
+            @RequestHeader(value = "X-Forwarded-For", required = false) String clientIp) throws JSONException {
+
+        // Get real IP (if behind proxy)
+
+
+
+        User user = userRepository.findByUsername(loginRequest.getUsername())
+                .orElseThrow(() -> new RuntimeException("Error: User not found."));
+
+
+
+        // Authenticate user
+        Authentication authentication = authenticationManager.authenticate(
+                new UsernamePasswordAuthenticationToken(
+                        loginRequest.getUsername(),
+                        loginRequest.getPassword()));
+
+        SecurityContextHolder.getContext().setAuthentication(authentication);
+        String jwt = jwtUtils.generateJwtToken(authentication);
+
+        UserDetailsImpl userDetails = (UserDetailsImpl) authentication.getPrincipal();
+        List<String> roles = userDetails.getAuthorities().stream()
+                .map(item -> item.getAuthority())
+                .collect(Collectors.toList());
+
+
+
+
+        // If same city/country, update stored location
+
+
+
+
+
+
+
+
+
+        // If the user logs in from a different city/country, trigger 2FA
+
+        return ResponseEntity.ok(new JwtResponse(jwt, userDetails.getId(), userDetails.getUsername(), userDetails.getEmail(), roles, user.getIsVerified(), user.getPhone()));
+    }
 
     @PostMapping("/signin1")
     public ResponseEntity<?> authenticateUser1(
@@ -505,19 +542,7 @@ public class AuthController {
 
         // Get real IP (if behind proxy)
 
-        try {
-            RestTemplate restTemplate = new RestTemplate();
-            String response = restTemplate.getForObject("https://api64.ipify.org?format=json", String.class);
 
-            // Parse JSON response
-            ObjectMapper objectMapper = new ObjectMapper();
-            JsonNode jsonNode = objectMapper.readTree(response);
-            clientIp = jsonNode.get("ip").asText();
-
-            System.out.println("Public IP: " + clientIp);
-        } catch (Exception e) {
-            System.err.println("Failed to fetch public IP: " + e.getMessage());
-        }
 
         User user = userRepository.findByUsername(loginRequest.getUsername())
                 .orElseThrow(() -> new RuntimeException("Error: User not found."));

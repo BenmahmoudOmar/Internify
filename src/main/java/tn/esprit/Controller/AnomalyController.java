@@ -1,5 +1,8 @@
 package tn.esprit.Controller;
 
+import com.opencsv.CSVReader;
+import com.opencsv.CSVWriter;
+import com.opencsv.exceptions.CsvException;
 import org.json.JSONException;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.http.ResponseEntity;
@@ -9,6 +12,8 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 import java.io.*;
 import java.nio.charset.StandardCharsets;
+import java.util.List;
+import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/api/anomaly")
@@ -18,15 +23,16 @@ public class AnomalyController {
     @Value("${python.script.path}")
     private String pythonScriptPath;
 
-    // Path to the model pickle file
-    @Value("${python.model.path}")
-    private String modelPath;
+    @Value("${test.script.path}")
+    private String test;
+
+
 
     @PostMapping("/predict")
-    public ResponseEntity<String> predictAnomaly() {
+    public ResponseEntity<String> predictAnomaly(@RequestBody String Username) {
         try {
             // Call the Python script (no input JSON as it's always the same)
-            ProcessBuilder processBuilder = new ProcessBuilder("C:\\\\Users\\\\Dell\\\\Desktop\\\\User\\\\.venv\\\\Scripts\\\\python.exe", pythonScriptPath, modelPath);
+            ProcessBuilder processBuilder = new ProcessBuilder("C:\\\\Users\\\\Dell\\\\Desktop\\\\User\\\\.venv\\\\Scripts\\\\python.exe", pythonScriptPath, Username);
             processBuilder.redirectErrorStream(true);
 
             Process process = processBuilder.start();
@@ -46,13 +52,9 @@ public class AnomalyController {
             // Check if the result is a valid JSON array
             try {
                 // Parse the result into a JSON array
-                JSONArray jsonArray = new JSONArray(result);
+                JSONObject jsonObject = new JSONObject(result);
+                return ResponseEntity.ok(jsonObject.toString());
 
-                // Find the last row where anomaly == 1
-                JSONObject lastRow = jsonArray.getJSONObject(jsonArray.length() - 1);
-
-// Return the last row (no anomaly check)
-                return ResponseEntity.ok(lastRow.toString());
 
                 // If no anomaly found, return a message
 
@@ -67,5 +69,51 @@ public class AnomalyController {
             return ResponseEntity.status(500).body("{\"message\": \"An error occurred while processing the anomaly detection.\"}");
         }
     }
+
+
+
+    @PostMapping("/test")
+    public ResponseEntity<String> test() {
+        try {
+            // Path to your Python environment and script
+            String pythonPath = "C:\\Users\\Dell\\Desktop\\User\\.venv\\Scripts\\python.exe";
+
+            // Build the command
+            ProcessBuilder processBuilder = new ProcessBuilder(pythonPath, test);
+            processBuilder.redirectErrorStream(true);
+
+            // Start the process
+            Process process = processBuilder.start();
+
+            // Capture the script output
+            InputStream inputStream = process.getInputStream();
+            String result = new BufferedReader(new InputStreamReader(inputStream))
+                    .lines().collect(Collectors.joining("\n"));
+
+            // Wait for the script to finish
+            int exitCode = process.waitFor();
+
+            // Check exit code and respond accordingly
+            if (exitCode == 0) {
+                System.out.println("Python script output: " + result);
+                return ResponseEntity.ok("{\"message\": \"Last row encoded successfully.\"}");
+            } else {
+                System.err.println("Python script failed: " + result);
+                return ResponseEntity.status(500).body("{\"message\": \"Python script failed.\"}");
+            }
+
+        } catch (IOException | InterruptedException e) {
+            e.printStackTrace();
+            return ResponseEntity.status(500).body("{\"message\": \"An error occurred while encoding the last row.\"}");
+        }
+    }
+
+
+
+
+
+
+
+
 
 }

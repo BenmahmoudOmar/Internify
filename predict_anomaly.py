@@ -1,79 +1,47 @@
 import pandas as pd
 import numpy as np
-from sklearn.ensemble import RandomForestClassifier
-from sklearn.preprocessing import LabelEncoder
-from sklearn.model_selection import train_test_split
-from imblearn.over_sampling import SMOTE
+import sys
+import joblib
+import json
 
-# Load data
-df = pd.read_json('user_agent_info.json')
+# Charger le modèle
+model = joblib.load('user_agent/user_anomaly.joblib')
 
-# Extract major browser version (e.g., "110.0.1587.56" → 110)
-df['browserVersion'] = df['browserVersion'].apply(lambda x: int(str(x).split('.')[0]))
+# Charger les encodeurs
+encoders = joblib.load('user_agent/label_encoders.joblib')
 
-# Label encode categorical features
-# 🔁 Replace missing values with "unknown"
+# Charger le dataset nettoyé
+df = pd.read_csv('user_agent/user_agent_cleaned.csv')
 
-encoders = {}
-for col in ['browserName', 'deviceName', 'deviceType', 'osName', 'osVersion', 'clientIp']:
-	le = LabelEncoder()
-	df[col] = le.fit_transform(df[col])
-	encoders[col] = le
-	df[col] = df[col].fillna("unknown")
+# Lire le nom d'utilisateur passé en argument
+input_name = sys.argv[1]
 
+# Vérifier et encoder le nom d'utilisateur
+if input_name not in encoders['Username'].classes_:
+	print(f"Nom d'utilisateur inconnu : {input_name}")
+	sys.exit()
 
-# Ajouter une colonne 'Anomaly' initialisée à 0
-df['Anomaly'] = 0
+encoded_username = encoders['Username'].transform([input_name])[0]
 
-baseline_map = {}  # Dictionnaire pour stocker les environnements connus par utilisateur
+# Chercher les lignes correspondantes à cet utilisateur
+user_rows = df[df['Username'] == encoded_username]
 
-for idx, row in df.iterrows():
-	user = row['Username']
+if user_rows.empty:
+	print("Aucune donnée trouvée pour cet utilisateur.")
+	sys.exit()
 
-	# Extraire les caractéristiques du login
-	features = row[['browserName', 'deviceName', 'deviceType', 'osName', 'osVersion', 'clientIp']].values
+# Prendre la dernière ligne
+last_row = user_rows.iloc[-1:].copy()
 
-	if user not in baseline_map:
-		# ✅ Premier login de l'utilisateur → considéré comme normal
-		baseline_map[user] = [features]  # Enregistrer ce profil comme référence
-		df.at[idx, 'Anomaly'] = 0
-	else:
-		# 🔍 L'utilisateur a déjà des connexions précédentes
-		known_profiles = baseline_map[user]
-		match_found = False  # Pour vérifier si on retrouve un environnement similaire
+# Supprimer les colonnes inutiles
+last_row = last_row.drop(columns=['Anomaly'])
 
-		# Comparer ce login avec tous les profils connus
-		for baseline in known_profiles:
-			diff_count = np.sum(features != baseline)  # Compter les différences
-			if diff_count < 2:
-				# ✅ Profil similaire trouvé → pas une anomalie
-				match_found = True
-				break
+# Prédire l'anomalie
+prediction = model.predict(last_row)
 
-		if match_found:
-			df.at[idx, 'Anomaly'] = 0  # Pas une anomalie
-		else:
-			df.at[idx, 'Anomaly'] = 1  # 🚨 Nouvel environnement → anomalie détectée
-			baseline_map[user].append(features)  # Apprendre ce nouveau profil pour l'avenir
+# Ajouter le résultat
+last_row['Anomaly'] = prediction[0]
 
-# Prepare data
-feature_cols = ['browserName', 'browserVersion', 'deviceName', 'deviceType', 'osName', 'osVersion', 'clientIp']
-X = df[feature_cols]
-y = df['Anomaly']
-
-#  génère artificiellement de nouveaux exemples pour la classe minoritaire dans notre cas anomaie 0
-smote = SMOTE(random_state=42)
-X_resampled, y_resampled = smote.fit_resample(X, y)
-
-# Train/test split
-X_train, X_test, y_train, y_test = train_test_split(X_resampled, y_resampled, test_size=0.2, random_state=42)
-
-# Train Random Forest
-clf = RandomForestClassifier(n_estimators=100, random_state=42)
-clf.fit(X_train, y_train)
-
-# 📌 Convertir les résultats en JSON
-result_json = df[["browserName", "deviceName", "clientIp", "Anomaly"]].tail(10).to_dict(orient="records")
-
-# ✅ Affichage des anomalies détectées
-print(result_json)
+# Convertir en JSON
+result_json = last_row.to_dict(orient='records')[0]
+print(json.dumps(result_json, indent=4))
