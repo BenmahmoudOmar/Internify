@@ -43,7 +43,6 @@ public class EntrepriseController {
     public ResponseEntity<Entreprise> getEntrepriseByUserId(@PathVariable Long userId) throws IOException, CsvException {
         Optional<Entreprise> optionalEntreprise = entrepriseRepository.findByUserId(userId);
 
-        companyDatasetService.overwriteCompany(optionalEntreprise.get());
 
         return service.getEntrepriseByUserId(userId)
                 .map(ResponseEntity::ok)

@@ -8,10 +8,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
 import org.springframework.util.StreamUtils;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 import tn.esprit.utility.CompanyDatasetService;
 
 import java.io.IOException;
@@ -30,15 +27,17 @@ public class MLController {
     private CompanyDatasetService companyDatasetService;
 
         @PostMapping("/predict1")
-    public ResponseEntity<String> predict1(@RequestBody String requestBody) {
+        public ResponseEntity<String> predict1(
+                @RequestParam String name,
+                @RequestParam float ratings,
+                @RequestParam float review_count) {
         try {
-            // ✅ Parse JSON manually to extract the "name"
-            JSONObject jsonObject = new JSONObject(requestBody);
-            String name = jsonObject.getString("name");
 
             ProcessBuilder processBuilder = new ProcessBuilder(
                     "C:\\\\Users\\\\Dell\\\\Desktop\\\\User\\\\.venv\\\\Scripts\\\\python.exe",
-                    pythonScriptPath1, name
+                    pythonScriptPath1, name,
+                    String.valueOf(ratings),
+                    String.valueOf(review_count)
             );
             processBuilder.redirectErrorStream(true);
 
