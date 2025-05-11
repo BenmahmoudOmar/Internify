@@ -27,7 +27,7 @@ export class LoginComponent implements OnInit,AfterViewInit {
   isLoginFailed = false;
   isverified= false;
   errorMessage = '';
-  user:User;
+  user:any;
   roles: string[] = [];
   isUsernameValid: boolean = false;
   captchaResponse: string | null = null;
@@ -128,16 +128,16 @@ export class LoginComponent implements OnInit,AfterViewInit {
   onSubmit(): void {
 if(this.isFA2)
 {
-   if (!this.captchaResponse) {
+   /*if (!this.captchaResponse) {
       this.errorMessage = 'Please complete the CAPTCHA to proceed.';
 
       return;
     }
 
-    this.errorMessage = '';
+    this.errorMessage = '';*/
 
 
-    this.authService.verifyCaptcha(this.captchaResponse).subscribe({
+  /*  this.authService.verifyCaptcha(this.captchaResponse).subscribe({
       next: (res) => {
         console.log('Captcha verified:', res);
       },
@@ -145,7 +145,7 @@ if(this.isFA2)
         console.error('Captcha verification failed:', err);
       }
     }); 
-
+*/
    
     const { username, password } = this.form;
 

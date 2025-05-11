@@ -45,6 +45,15 @@ label {
   margin-top: 10px;
 }
 
+.score-display {
+  background-color: #f8f9fa;
+  border: 2px solid #dee2e6;
+  width: 200px;
+  text-align: center;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+
 .profile-img-card {
   width: 200px;
   height: 200px;

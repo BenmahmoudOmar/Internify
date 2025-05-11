@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
 import { catchError, Observable, of } from 'rxjs';
 import { environment } from "../../../environments/environment";
 import { map } from "rxjs/operators";
@@ -47,17 +47,32 @@ export class AuthService {
   predictAnomaly(): Observable<any> {
     return this.http.post(AUTH_API + 'predict', {});  // Empty body if no data is required
   }
+  predict1(name: string, ratings: number, review_count: number): Observable<any> {
+    const params = new HttpParams()
+      .set('name', name)
+      .set('ratings', ratings.toString())
+      .set('review_count', review_count.toString());
+  
+    return this.http.post(`${AUTH_API1}predict1`, null, { params });
+  }
+  
   
   
 
-  register(username: string, email: string, password: string,role:any,phone:number): Observable<any> {
+  register(username: string, email: string, password: string,role:any,phone:number,ratings:number,reviewCount:number): Observable<any> {
     return this.http.post(AUTH_API + 'signup', {
       username,
       email,
       password,
       role,
-      phone
+      phone,
+      ratings,
+      reviewCount
     }, httpOptions);
+  }
+
+  signup(userData: any): Observable<any> {
+    return this.http.post(AUTH_API + 'signup', userData);
   }
 
   verifyEmail(token: string): Observable<any> {

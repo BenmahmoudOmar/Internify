@@ -114,6 +114,32 @@
           <option value="entreprise">Entreprise</option>
 
         </select>
+        <!-- Afficher ces champs uniquement si role == 'entreprise' -->
+<div *ngIf="form.role === 'entreprise'" class="mt-3">
+  <label for="reviewCount" class="mt-2">Nombre d’avis (review_count)</label>
+  <input
+    type="number"
+    class="form-control"
+    id="reviewCount"
+    name="reviewCount"
+    [(ngModel)]="form.reviewCount"
+    placeholder="Entrez le nombre d’avis"
+    min="0"
+  />
+  <label for="ratings">Note (ratings)</label>
+  <input
+    type="number"
+    class="form-control"
+    id="ratings"
+    name="ratings"
+    [(ngModel)]="form.ratings"
+    placeholder="Entrez la note"
+    min="0"
+    max="5"
+    step="0.1"
+  />
+
+</div>
         <div *ngIf="role.invalid && (role.dirty || role.touched)" class="alert alert-danger">
           Role selection is required.
         </div>

@@ -3,6 +3,8 @@ export class Entreprise {
   companyDescription?: string;
   address?: string;
   contactNumber?: number;
+  reviewCount?: number;
+  ratings?: number;
   logo?: string;
   industry?: string;
   companyWebsite?: string;

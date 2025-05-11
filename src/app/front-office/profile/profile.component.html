@@ -1,10 +1,30 @@
 <app-navbar></app-navbar>
 <div class="container">
-  <header class="jumbotron">
-    <h3>
-      <strong>{{ currentUser.username }}</strong> Profile
-    </h3>
-  </header>
+  <div class="container">
+    <header class="jumbotron text-center">
+      <h3>
+        <strong>{{ currentUser.username }}</strong> Profile
+      </h3>
+  
+      <div class="d-flex justify-content-center align-items-center flex-column mt-4">
+        <h5 class="mb-2">Attractiveness Score</h5>
+  
+        <div
+          class="score-display p-3 rounded"
+          [style.color]="getColor(animatedValue)"
+          [style.fontSize]="'2rem'"
+          [style.fontWeight]="'bold'"
+          [style.transition]="'color 0.3s ease-in-out'"
+        >
+          {{ animatedValue | number:'1.0-2' }}%
+        </div>
+      </div>
+    </header>
+  </div>
+  
+
+ 
+
 
   <div class="card" style="width: 18rem;">
     <img
@@ -83,6 +103,33 @@
                 Company Description is required.
               </div>
             </div>
+            <div class="form-group">
+
+            <label>ratings:</label>
+              <input
+                type="text"
+                formControlName="ratings"
+                class="form-control"
+                [ngClass]="{'is-invalid': EntrepriseForm.get('ratings')?.invalid && (EntrepriseForm.get('ratings')?.dirty || EntrepriseForm.get('ratings')?.touched)}"
+              />
+              <div *ngIf="EntrepriseForm.get('ratings')?.invalid && (EntrepriseForm.get('ratings')?.dirty || EntrepriseForm.get('ratings')?.touched)" class="invalid-feedback">
+                ratings is required.
+              </div>
+            </div>
+
+            <div class="form-group">
+
+              <label>reviewCount:</label>
+                <input
+                  type="text"
+                  formControlName="reviewCount"
+                  class="form-control"
+                  [ngClass]="{'is-invalid': EntrepriseForm.get('reviewCount')?.invalid && (EntrepriseForm.get('reviewCount')?.dirty || EntrepriseForm.get('reviewCount')?.touched)}"
+                />
+                <div *ngIf="EntrepriseForm.get('reviewCount')?.invalid && (EntrepriseForm.get('reviewCount')?.dirty || EntrepriseForm.get('reviewCount')?.touched)" class="invalid-feedback">
+                  reviewCount is required.
+                </div>
+              </div>
         
             <div class="form-group">
               <label>Address:</label>

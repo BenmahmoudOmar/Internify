@@ -12,13 +12,14 @@ export class RegisterComponent implements OnInit {
 
   title = 'logoconsomitounsi';
   logocomsomitounsi:string = "assets/img/1.png";
-  
   form: any = {
     username: null,
     email: null,
     password: null,
-    role:null,
-    phone:null
+    role: null,
+    phone: null,
+    ratings: null,
+    reviewCount: null  // ✅ camelCase matches backend
   };
   isSuccessful = false;
   isSignUpFailed = false;
@@ -30,9 +31,11 @@ export class RegisterComponent implements OnInit {
   }
 
   onSubmit(): void {
-    const { username, email, password,role,phone } = this.form;
+    const { username, email, password,role,phone,ratings,reviewCount} = this.form;
+    console.log("Form data:", this.form);
 
-    this.authService.register(username, email, password,  [this.form.role],phone).subscribe({
+
+    this.authService.register(username,email,password,[this.form.role],phone,ratings,reviewCount).subscribe({
       next: data => {
         console.log(data);
         this.isSuccessful = true;

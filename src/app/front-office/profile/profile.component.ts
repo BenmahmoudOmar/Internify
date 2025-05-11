@@ -37,11 +37,43 @@ export class ProfileComponent implements OnInit {
   JobSeekerForm: FormGroup ;
 
  user:User;
- entreprise:Entreprise;
+ entreprise:any;
+ ratings:any;
+ reviewCount:any;
  jobseeker:JobSeeker;
  showAdminBoard = false;
  errorMessage = '';
+ predictVar: number = 0;       // Final predicted percentage (e.g., 85)
+ animatedValue: number = 0;    // For animation
+ 
+ animatePredictValue(target: number) {
+   const duration = 1000; // animation time in ms
+   const stepTime = 10;   // time between each update
+   const steps = duration / stepTime;
+   let currentStep = 0;
+ 
+   const interval = setInterval(() => {
+     currentStep++;
+     this.animatedValue = +(target * currentStep / steps).toFixed(2);
+ 
+     if (currentStep >= steps) {
+       clearInterval(interval);
+     }
+   }, stepTime);
+ }
+ getColor(value: number): string {
+  if (value < 50) {
+    // red to yellow
+    const green = Math.round((value / 50) * 255);
+    return `rgb(255, ${green}, 0)`;
+  } else {
+    // yellow to green
+    const red = Math.round(255 - ((value - 50) / 50) * 255);
+    return `rgb(${red}, 255, 0)`;
+  }
+}
 
+ 
 
 
 
@@ -55,6 +87,8 @@ export class ProfileComponent implements OnInit {
       logo: [''],
       industry: ['', Validators.required],
       companyWebsite: ['', Validators.required],
+      ratings: ['', Validators.required],
+      reviewCount: ['', Validators.required],
     });
 
     this.JobSeekerForm = this.fb.group({
@@ -70,8 +104,10 @@ export class ProfileComponent implements OnInit {
   ngOnInit(): void {
     this.currentUser = this.token.getUser();
   
-    const roleNames = this.currentUser.roles.map(role => role.name);
-    
+
+     const roleNames = this.currentUser.roles;
+     
+
     this.showAdminBoard = roleNames.includes('ROLE_ADMIN');
 
     // Check if the user has 'ROLE_ENTREPRISE' or 'ROLE_USER'
@@ -81,6 +117,10 @@ export class ProfileComponent implements OnInit {
         this.entrepriseService.getEntrepriseByUserId(this.currentUser.id).subscribe(
           (data) => {
             this.entreprise = data;
+            this.ratings=this.entreprise.ratings;
+            this.reviewCount=this.entreprise.reviewCount;
+            console.log(this.reviewCount)
+            console.log( this.ratings)
             this.EntrepriseForm.patchValue({
               id: this.entreprise.id,
               companyDescription: this.entreprise.companyDescription,
@@ -88,11 +128,26 @@ export class ProfileComponent implements OnInit {
               contactNumber: this.entreprise.contactNumber,
               logo: this.entreprise.logo,
               industry: this.entreprise.industry,
-              companyWebsite: this.entreprise.companyWebsite
+              companyWebsite: this.entreprise.companyWebsite,
+              ratings: this.entreprise.ratings,
+              reviewCount: this.entreprise.reviewCount
             });
+
+            
+        this.Userservice.predict1(this.currentUser.username,this.ratings,this.reviewCount).subscribe(
+          (data) => {
+            this.predictVar = parseFloat(data);
+            console.log( this.predictVar)
+            this.animatePredictValue(this.predictVar);
+          },
+          (error) => console.error('omiii enaa cvv', error)
+        );
           },
           (error) => console.error('Error fetching entreprise details', error)
         );
+
+        
+
 
 
       } else if (roleNames.includes('ROLE_USER')) {
