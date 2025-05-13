@@ -1,26 +1,50 @@
-🌐 Internify – Plateforme intelligente pour stages & emplois
-Projet réalisé par Yassine Hmedi
+🏫 ###Esprit School of Engineering
+📄 ##User Management & Security System
+This project is a Spring Boot-based backend system designed to handle advanced user management and security functionalities, including dynamic search, AI-based anomaly detection, CAPTCHA, 2FA, and role-based access control.
 
-Internify est une plateforme intelligente de mise en relation entre étudiants, jeunes diplômés et entreprises, pensée comme un LinkedIn nouvelle génération, adaptée aux besoins académiques et professionnels de la jeunesse.
+🚀 ##Features
+👥# User Management
+✅ #Full CRUD Operations
+Create, Read, Update, and Delete functionalities for managing User entities efficiently.
 
-💼 Elle facilite la connexion, la communication, et la gestion des candidatures dans un environnement numérique sécurisé, intuitif, et intelligent.
+🔎 #Dynamic User Search
+Real-time search to find users by email, username, and other fields. Results appear instantly as the user types.
 
-🚀 Objectifs
-Offrir un accès facilité aux opportunités de stage et d'emploi.
+📲# Enhanced User Management with SMS and Email Verification
+SMS-based password recovery
 
-Garantir une authentification robuste avec détection d’anomalies.
+Email verification for account activation
 
-Proposer une expérience utilisateur personnalisée via l’intelligence artificielle.
+🔐# Security & Authentication
+🌍# Geolocation-Based Authentication with 2FA
+Triggers two-factor authentication when a login attempt is made from a new geographic location.
 
-🧠 Technologies clés
-Spring Boot – API Backend robuste
+🤖# AI-Based Anomaly Detection with 2FA Trigger
+Detects unusual login activity based on User-Agent analysis using an AI model. If an anomaly is found, 2FA is enforced.
 
-Python & IA – Réponse intelligente, détection d’anomalies, suggestions
+🧩 #CAPTCHA Verification
+Integrates CAPTCHA validation to prevent automated or malicious login attempts.
 
-Keycloak – Gestion des rôles et sécurité
+🛡️ #Keycloak Integration for Role-Based Access Control
+Implements secure access control using Keycloak, ensuring users can only access resources appropriate to their role.
 
-Twilio – Vérification SMS
+🛠️ Tech Stack
+Backend Framework: Spring Boot (Java)
 
-SMTP – Vérification e-mail
+Database: MySQL
 
- MySQL – Base de données relationnelle
+Security: Spring Security, Keycloak
+
+Notifications:
+
+SMS: For password recovery
+
+Email: For verification
+
+AI/ML: Python microservice or integrated model for anomaly detection
+
+Additional Tools:
+
+Google reCAPTCHA (for CAPTCHA)
+
+HTML Canvas or Signature Pad (optional extension)
