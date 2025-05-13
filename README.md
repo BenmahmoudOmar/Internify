@@ -36,9 +36,3 @@ This project is a Spring Boot-based backend system designed to handle contract a
 
 ---
 
-## 📦 How to Run
-
-1. **Clone the repository**
-   ```bash
-   git clone https://github.com/your-username/contract-report-backend.git
-   cd contract-report-backend
