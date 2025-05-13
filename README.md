@@ -1,4 +1,5 @@
 #Esprit_school_of_engineering
+
 💬 Intelligent Messaging Module – Backend (Spring Boot)
 This module is part of the Intelligent Internship Platform and handles all backend logic for real-time communication, data analysis, and smart notifications. Built using Spring Boot and MySQL, it supports secure, feature-rich messaging between users.
 
