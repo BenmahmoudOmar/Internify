@@ -1,38 +1,26 @@
-# Internify
+🌐 Internify – Plateforme intelligente pour stages & emplois
+Projet réalisé par Yassine Hmedi
 
-## Projet Internify par Yassine Hmedi
+Internify est une plateforme intelligente de mise en relation entre étudiants, jeunes diplômés et entreprises, pensée comme un LinkedIn nouvelle génération, adaptée aux besoins académiques et professionnels de la jeunesse.
 
-**Internify** est une plateforme intelligente d’opportunités de stage et d’emploi, inspirée de LinkedIn, mais adaptée aux besoins spécifiques des étudiants, jeunes diplômés, et entreprises.  
-Elle facilite la **mise en relation**, la **communication**, et la **gestion des candidatures** dans un espace numérique sécurisé et intelligent.
+💼 Elle facilite la connexion, la communication, et la gestion des candidatures dans un environnement numérique sécurisé, intuitif, et intelligent.
 
-La plateforme repose sur des algorithmes avancés (IA, algorithmes d’optimisation, forêts isolées) pour garantir une **authentification sécurisée** ainsi qu’une **recommandation personnalisée** des offres.
+🚀 Objectifs
+Offrir un accès facilité aux opportunités de stage et d'emploi.
 
----
+Garantir une authentification robuste avec détection d’anomalies.
 
-### ⚙️ Fonctionnalités principales :
+Proposer une expérience utilisateur personnalisée via l’intelligence artificielle.
 
-- **CRUD complet** sur les entités suivantes :
-    - Utilisateur (étudiant ou entreprise)
-    - Offre de stage/emploi
-    - Candidature
-    - Messagerie
-    - Réponse (feedback de l'entreprise)
+🧠 Technologies clés
+Spring Boot – API Backend robuste
 
-- **Authentification avancée basée sur la géolocalisation** :  
-  La connexion de l’utilisateur est validée à partir de sa position géographique pour plus de sécurité.
+Python & IA – Réponse intelligente, détection d’anomalies, suggestions
 
-- **Authentification intelligente par Machine Learning** :  
-  Utilisation de l’algorithme **Isolation Forest** pour détecter les comportements anormaux et les connexions suspectes.
+Keycloak – Gestion des rôles et sécurité
 
-- **Messagerie temps réel** avec :
-    - Indicateur “En train d’écrire...”
-    - Statut “Vu à HH:MM”
-    - Envoi de fichiers (PDF, images, audio)
-    - Suppression/modification de messages
+Twilio – Vérification SMS
 
-- **Recommandations d’offres intelligentes** selon le profil de l’utilisateur
+SMTP – Vérification e-mail
 
----
-
-### 🛠️ Technologies utilisées :
-
+ MySQL – Base de données relationnelle
